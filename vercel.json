@@ -52,6 +52,26 @@
       "source": "/eval",
       "destination": "/s/canva-dasar-jr-batam/evaluasi",
       "permanent": false
+    },
+    {
+      "source": "/bk",
+      "destination": "/s/canva-dasar-jr-bengkulu",
+      "permanent": false
+    },
+    {
+      "source": "/bk/pre",
+      "destination": "/s/canva-dasar-jr-bengkulu/pre",
+      "permanent": false
+    },
+    {
+      "source": "/bk/post",
+      "destination": "/s/canva-dasar-jr-bengkulu/post",
+      "permanent": false
+    },
+    {
+      "source": "/bk/eval",
+      "destination": "/s/canva-dasar-jr-bengkulu/evaluasi",
+      "permanent": false
     }
   ]
 }

@@ -13,7 +13,12 @@ Static site (no build step) on Vercel, data in Supabase, source on GitHub.
 | Evaluation | `/s/<slug>/evaluasi` |
 | Facilitator dashboard | `/admin/<slug>` (needs the facilitator passcode) |
 
-Current session: `canva-dasar-jr-batam` (Canva Dasar untuk Profesional, PT Jasa Raharja Kantor Batam).
+Sessions:
+
+| Slug | Client | Short links |
+| --- | --- | --- |
+| `canva-dasar-jr-batam` | PT Jasa Raharja Kantor Batam | `/c`, `/pre`, `/post`, `/eval` |
+| `canva-dasar-jr-bengkulu` | PT Jasa Raharja Kantor Wilayah Bengkulu | `/bk`, `/bk/pre`, `/bk/post`, `/bk/eval` |
 
 ## How a session runs
 
