@@ -22,9 +22,22 @@ function h(tag, props, ...kids) {
   return el;
 }
 
+/* Per-session look. A session listed here gets its own colours, logos and footer;
+   every other session keeps the Performa look. */
+const THEMES = {
+  'adapting-to-change-ojk': {
+    cls: 'theme-ojk',
+    logos: [['/workbook/assets/ojk_logo.png', 'Otoritas Jasa Keuangan', 'lg-ojk'], ['/workbook/assets/ilm_logo.png', 'ILM · Creating Happy Leaders', 'lg-ilm']],
+    tag: 'PPK Staf menuju Asisten Manajer OJK 2026',
+    footer: 'OJK Institute × ILM · Adapting to Change',
+    suffix: 'OJK',
+  },
+};
+let THEME = null;
+
 function mount(node, title) {
   app.replaceChildren(node);
-  if (title) document.title = `${title} · Performa`;
+  if (title) document.title = `${title} · ${THEME ? THEME.suffix : 'Performa'}`;
   window.scrollTo(0, 0);
 }
 
@@ -82,13 +95,15 @@ async function rpc(fn, args) {
 function shell(title, sub, ...content) {
   return h('div', { class: 'wrap' },
     h('header', { class: 'top' },
-      h('span', { class: 'brand' }, 'PERFORMA'),
-      h('span', { class: 'tag' }, 'Improving Performance')),
+      THEME
+        ? h('span', { class: 'brand-logos' }, ...THEME.logos.map(([src, alt, cls]) => h('img', { src, alt, class: cls })))
+        : h('span', { class: 'brand' }, 'PERFORMA'),
+      h('span', { class: 'tag' }, THEME ? THEME.tag : 'Improving Performance')),
     h('main', {},
       h('h1', {}, title),
       sub ? h('p', { class: 'sub' }, sub) : null,
       ...content),
-    h('footer', {}, 'PT Performa International Indonesia'));
+    h('footer', {}, THEME ? THEME.footer : 'PT Performa International Indonesia'));
 }
 
 function errorView(e, backHref) {
@@ -597,6 +612,8 @@ function renderAdmin(slug, key, pass, data) {
 
 function route() {
   const p = location.pathname.replace(/\/+$/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  THEME = (p[0] === 's' || p[0] === 'admin') ? THEMES[p[1]] || null : null;
+  if (THEME) document.body.classList.add(THEME.cls);
   if (p[0] === 's' && p[1] && !p[2]) return hub(p[1]);
   if (p[0] === 's' && p[1] && (p[2] === 'pre' || p[2] === 'post')) return testPage(p[1], p[2]);
   if (p[0] === 's' && p[1] && p[2] === 'evaluasi') return evalPage(p[1]);

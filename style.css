@@ -200,3 +200,23 @@ details > summary { cursor: pointer; font-weight: 700; color: var(--navy); margi
   .linkrow { grid-template-columns: 1fr auto; }
   .linkrow span { grid-column: 1 / -1; font-weight: 700; }
 }
+
+/* ------------------------------------------------------------------ session theme: OJK */
+body.theme-ojk {
+  --navy: #B5272D;
+  --blue: #B5272D;
+  --off: #F7F6F5;
+  --muted: #63656A;
+  --line: #E3E1DF;
+  --tint: #F8EBEC;
+  --navytint: #EFEDEB;
+}
+body.theme-ojk h1, body.theme-ojk h2, body.theme-ojk h3 { color: #2F3033; }
+body.theme-ojk .btn:hover { background: #931E24; }
+body.theme-ojk .btn.ghost:hover { background: var(--tint); }
+body.theme-ojk .notice { color: #2F3033; }
+body.theme-ojk .card.link:hover { box-shadow: 0 2px 10px rgba(181,39,45,.14); }
+.top .brand-logos { display: inline-flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; }
+.top .brand-logos img { display: block; width: auto; height: 32px; }
+.top .brand-logos .lg-ilm { height: 34px; }
+body.theme-ojk .top { align-items: center; gap: 12px; flex-wrap: wrap; }
