@@ -19,7 +19,7 @@ Sessions:
 | --- | --- | --- |
 | `canva-dasar-jr-batam` | PT Jasa Raharja Kantor Batam | `/c`, `/pre`, `/post`, `/eval` |
 | `canva-dasar-jr-bengkulu` | PT Jasa Raharja Kantor Wilayah Bengkulu | `/bk`, `/bk/pre`, `/bk/post`, `/bk/eval` |
-| `adapting-to-change-ojk` | OJK Institute · PPK Staf menuju Asisten Manajer OJK 2026 | `/ojk` (workbook), `/ojk/pre`, `/ojk/post`, `/ojk/eval`, `/ojk/admin` |
+| `adapting-to-change-ojk` | OJK Institute · PPK Staf menuju Asisten Manajer OJK 2026 | `bit.ly/ojk-adapt` → `/ojk` (workbook), `/ojk/pre`, `/ojk/post`, `/ojk/eval`, `/ojk/admin` |
 
 ## Workbooks
 
