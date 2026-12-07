@@ -60,7 +60,6 @@ const STEPS = [
     fields: [
       { k: 'nama', t: 'text', label: 'Nama lengkap', req: true, auto: 'name' },
       { k: 'satker', t: 'text', label: 'Satuan kerja', req: true },
-      { k: 'kelompok', t: 'select', label: 'Nomor kelompok', hint: 'Diumumkan fasilitator saat diskusi. Boleh diisi nanti.', options: ['', '1', '2', '3', '4', '5', '6', '7', '8'] },
     ],
     next: 'Mulai Workbook',
   },
