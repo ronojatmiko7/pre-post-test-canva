@@ -1,9 +1,12 @@
-// Digital workbook for "Adapting to Change" (PPK Staf menuju Asisten Manajer OJK 2026).
-// Every answer stays in this browser (localStorage). Nothing is sent anywhere.
+// Digital workbook "Adapting to Change" (PPK Staf menuju Asisten Manajer OJK 2026).
+// Same layout and navigation as the Jasa Raharja workbooks: Performa header, progress bar,
+// step pills, one step per screen, "Lanjut ke ..." buttons, resume banner, PDF summary sheet.
+// Answers stay in this browser (localStorage); nothing is sent anywhere.
 // Pre-test, post-test and evaluation run on this same site under /s/adapting-to-change-ojk.
 
 const TESTS = '/s/adapting-to-change-ojk';
 const STORE = 'wb:adapting-to-change-ojk:v1';
+const LOGO = '/workbook/assets/performa_logo.png';
 
 /* ------------------------------------------------------------------ storage */
 const store = {
@@ -38,20 +41,31 @@ const CASES = {
 };
 const caseForGroup = (g) => ({ 1: 'A', 4: 'A', 7: 'A', 2: 'B', 5: 'B', 8: 'B', 3: 'C', 6: 'C' })[Number(g)] || '';
 
+const AGENDA = [
+  ['19.00–19.10', 'Pembukaan dan refleksi'],
+  ['19.10–19.50', 'Konsep: Modul I–V'],
+  ['19.50–20.20', 'Diskusi kelompok dan kasus sendiri'],
+  ['20.20–20.45', 'Tanya jawab'],
+  ['20.45–21.00', 'Komitmen pribadi'],
+  ['Setelah 21.00', 'Posttest dan evaluasi'],
+];
+
 // Field types: text, area, radio, check, date, select.
-const SECTIONS = [
+// kind: 'form' (default) | 'link' (pre/post buttons) | 'finish'.
+const STEPS = [
   {
-    id: 'identitas', title: 'Identitas', time: 'Sebelum 19.00',
-    intro: 'Isi sekali saja. Nama dan satuan kerja ikut tercetak di workbook Anda.',
+    id: 'identitas', nav: 'Identitas', pill: 'Langkah 1', title: 'Identitas Peserta', time: 'Sebelum 19.00',
+    intro: 'Isi data diri Anda untuk memulai. Isian ini hanya perlu dilakukan sekali.',
     fields: [
-      { k: 'nama', t: 'text', label: 'Nama lengkap', auto: 'name' },
-      { k: 'satker', t: 'text', label: 'Satuan kerja' },
-      { k: 'kelompok', t: 'select', label: 'Nomor kelompok', hint: 'Diumumkan fasilitator saat diskusi.', options: ['', '1', '2', '3', '4', '5', '6', '7', '8'] },
+      { k: 'nama', t: 'text', label: 'Nama lengkap', req: true, auto: 'name' },
+      { k: 'satker', t: 'text', label: 'Satuan kerja', req: true },
+      { k: 'kelompok', t: 'select', label: 'Nomor kelompok', hint: 'Diumumkan fasilitator saat diskusi. Boleh diisi nanti.', options: ['', '1', '2', '3', '4', '5', '6', '7', '8'] },
     ],
-    tests: [{ label: 'Kerjakan pre-test', note: 'Kerjakan sebelum sesi dimulai, sekitar 5 menit. Gunakan nama yang sama dengan di atas.', path: '/pre' }],
+    next: 'Mulai Workbook',
   },
   {
-    id: 'refleksi', title: 'Refleksi pembuka', time: '19.00–19.10',
+    id: 'pembuka', nav: 'Pembuka', pill: 'Langkah 2', title: 'Selamat Datang', time: '19.00–19.10',
+    welcome: true,
     intro: 'Ingat satu perubahan di tempat kerja yang awalnya Anda tolak, lalu akhirnya Anda terima. Tulis selama 1 menit, lalu bagikan kepada rekan di sebelah.',
     fields: [
       { k: 'r_tolak', t: 'area', label: 'Perubahan apa yang dulu saya tolak?' },
@@ -61,9 +75,15 @@ const SECTIONS = [
     ],
   },
   {
-    id: 'm1', title: 'Modul I · Memahami perubahan', time: '19.10–19.20',
+    id: 'pretest', nav: 'Pretest', pill: 'Langkah 3', title: 'Pretest', time: 'Sebelum sesi',
+    kind: 'link',
+    intro: '10 soal pilihan ganda, sekitar 5 menit. Kerjakan sebelum materi dimulai dan gunakan nama yang sama dengan di Identitas.',
+    links: [{ flag: '_pre', label: 'Buka Pretest', path: '/pre', note: 'Terbuka di tab baru. Kembali ke tab ini setelah selesai.' }],
+  },
+  {
+    id: 'm1', nav: 'Modul I', pill: 'Langkah 4 · Modul I', title: 'Memahami Perubahan dan Reaksinya', time: '19.10–19.20',
     notes: {
-      summary: 'Ringkasan: change curve, sumber penolakan, SCARF',
+      summary: 'Ringkasan materi: change curve, sumber penolakan, SCARF',
       table: {
         head: ['Tahap', 'Yang terdengar', 'Yang dilakukan AM untuk tim'],
         rows: [
@@ -79,15 +99,15 @@ const SECTIONS = [
       ],
     },
     fields: [
-      { k: 'm1_tahap', t: 'radio', label: 'Untuk perubahan peran menjadi Asisten Manajer, saya sekarang berada di tahap…', options: ['Penyangkalan', 'Penolakan', 'Eksplorasi', 'Komitmen'], cols: 2 },
-      { k: 'm1_bukti', t: 'area', label: 'Buktinya dalam perilaku saya sehari-hari' },
-      { k: 'm1_scarf', t: 'check', label: 'Huruf SCARF yang paling mungkin terganggu pada tim saya', options: ['Status', 'Certainty (kepastian)', 'Autonomy (otonomi)', 'Relatedness (kedekatan)', 'Fairness (keadilan)'] },
+      { k: 'm1_tahap', t: 'radio', label: 'M1.1 Untuk perubahan peran menjadi Asisten Manajer, saya sekarang berada di tahap…', options: ['Penyangkalan', 'Penolakan', 'Eksplorasi', 'Komitmen'], cols: 2 },
+      { k: 'm1_bukti', t: 'area', label: 'M1.2 Buktinya dalam perilaku saya sehari-hari' },
+      { k: 'm1_scarf', t: 'check', label: 'M1.3 Huruf SCARF yang paling mungkin terganggu pada tim saya', options: ['Status', 'Certainty (kepastian)', 'Autonomy (otonomi)', 'Relatedness (kedekatan)', 'Fairness (keadilan)'] },
     ],
   },
   {
-    id: 'm2', title: 'Modul II · Pola pikir adaptif', time: '19.20–19.29',
+    id: 'm2', nav: 'Modul II', pill: 'Langkah 4 · Modul II', title: 'Pola Pikir Adaptif dan Positif', time: '19.20–19.29',
     notes: {
-      summary: 'Ringkasan: growth mindset, lingkaran kendali, reframing, enam sudut pandang',
+      summary: 'Ringkasan materi: growth mindset, lingkaran kendali, reframing, enam sudut pandang',
       bullets: [
         'Growth mindset (Dweck): kemampuan berkembang lewat usaha, strategi, dan bantuan orang lain. Kata kuncinya “belum”.',
         'Lingkaran kendali (Covey): kerjakan lingkar Kendali (sikap, usaha, cara merespons) dan lingkar Pengaruh (masukan ke atasan, cara tim menjalankan perubahan). Lingkar Perhatian cukup dipantau.',
@@ -96,17 +116,17 @@ const SECTIONS = [
       ],
     },
     fields: [
-      { k: 'm2_khawatir', t: 'area', label: 'Satu kekhawatiran saya tentang peran baru' },
-      { k: 'm2_lingkar', t: 'radio', label: 'Kekhawatiran itu ada di lingkar…', options: ['Kendali', 'Pengaruh', 'Perhatian'], cols: 2 },
-      { k: 'm2_fakta', t: 'area', label: 'Faktanya (tanpa tafsiran)' },
-      { k: 'm2_peluang', t: 'area', label: 'Peluang yang bisa saya ambil' },
-      { k: 'm2_langkah', t: 'area', label: 'Langkah kecil saya minggu ini' },
+      { k: 'm2_khawatir', t: 'area', label: 'M2.1 Satu kekhawatiran saya tentang peran baru' },
+      { k: 'm2_lingkar', t: 'radio', label: 'M2.2 Kekhawatiran itu ada di lingkar…', options: ['Kendali', 'Pengaruh', 'Perhatian'], cols: 2 },
+      { k: 'm2_fakta', t: 'area', label: 'M2.3 Faktanya (tanpa tafsiran)' },
+      { k: 'm2_peluang', t: 'area', label: 'M2.4 Peluang yang bisa saya ambil' },
+      { k: 'm2_langkah', t: 'area', label: 'M2.5 Langkah kecil saya minggu ini' },
     ],
   },
   {
-    id: 'm3', title: 'Modul III · Kelincahan', time: '19.29–19.38',
+    id: 'm3', nav: 'Modul III', pill: 'Langkah 4 · Modul III', title: 'Kelincahan dalam Menghadapi Perubahan', time: '19.29–19.38',
     notes: {
-      summary: 'Ringkasan: siklus kelincahan, prioritas, jenis keputusan',
+      summary: 'Ringkasan materi: siklus kelincahan, prioritas, jenis keputusan',
       bullets: [
         'Siklus kelincahan (OODA, Boyd): amati, pahami, putuskan, bertindak dalam skala kecil, lalu ulangi.',
         'Matriks Eisenhower: kerjakan yang penting dan mendesak, jadwalkan yang penting tetapi belum mendesak, delegasikan yang mendesak tetapi tidak penting, kurangi sisanya.',
@@ -114,16 +134,16 @@ const SECTIONS = [
       ],
     },
     fields: [
-      { k: 'm3_stop', t: 'area', label: 'Hentikan (stop): yang perlu tim saya hentikan' },
-      { k: 'm3_start', t: 'area', label: 'Mulai (start): yang perlu tim saya mulai' },
-      { k: 'm3_cont', t: 'area', label: 'Lanjutkan (continue): yang sudah baik dan perlu dijaga' },
-      { k: 'm3_delegasi', t: 'area', label: 'Satu tugas yang bisa saya delegasikan minggu depan' },
+      { k: 'm3_stop', t: 'area', label: 'M3.1 Hentikan (stop): yang perlu tim saya hentikan' },
+      { k: 'm3_start', t: 'area', label: 'M3.2 Mulai (start): yang perlu tim saya mulai' },
+      { k: 'm3_cont', t: 'area', label: 'M3.3 Lanjutkan (continue): yang sudah baik dan perlu dijaga' },
+      { k: 'm3_delegasi', t: 'area', label: 'M3.4 Satu tugas yang bisa saya delegasikan minggu depan' },
     ],
   },
   {
-    id: 'm4', title: 'Modul IV · Ketangguhan pribadi', time: '19.38–19.46',
+    id: 'm4', nav: 'Modul IV', pill: 'Langkah 4 · Modul IV', title: 'Ketangguhan Pribadi', time: '19.38–19.46',
     notes: {
-      summary: 'Ringkasan: tekanan, STOP, optimisme, AAR, energi',
+      summary: 'Ringkasan materi: tekanan, STOP, optimisme, AAR, energi',
       bullets: [
         'Tekanan yang pas membuat tajam; tekanan berlebih menurunkan kinerja (Yerkes-Dodson).',
         'STOP: Stop, Tarik napas, Observasi (sebut emosinya), Pilih respons. Untuk tim, pakai kalimat label: “Sepertinya Anda khawatir…”',
@@ -133,15 +153,15 @@ const SECTIONS = [
       ],
     },
     fields: [
-      { k: 'm4_tanda', t: 'check', label: 'Tanda yang saya alami dua minggu terakhir', options: ['Sulit fokus dan sering lupa hal kecil', 'Mudah tersinggung pada tim', 'Tidur terganggu', 'Menunda keputusan yang biasanya mudah', 'Merasa semua harus dikerjakan sendiri'], live: 'overload' },
-      { k: 'm4_energi', t: 'radio', label: 'Sumber energi yang paling kosong minggu ini', options: ['Fisik', 'Emosi', 'Mental', 'Makna'], cols: 2 },
-      { k: 'm4_isi', t: 'area', label: 'Satu langkah untuk mengisinya kembali' },
+      { k: 'm4_tanda', t: 'check', label: 'M4.1 Tanda yang saya alami dua minggu terakhir', options: ['Sulit fokus dan sering lupa hal kecil', 'Mudah tersinggung pada tim', 'Tidur terganggu', 'Menunda keputusan yang biasanya mudah', 'Merasa semua harus dikerjakan sendiri'], live: 'overload' },
+      { k: 'm4_energi', t: 'radio', label: 'M4.2 Sumber energi yang paling kosong minggu ini', options: ['Fisik', 'Emosi', 'Mental', 'Makna'], cols: 2 },
+      { k: 'm4_isi', t: 'area', label: 'M4.3 Satu langkah untuk mengisinya kembali' },
     ],
   },
   {
-    id: 'm5', title: 'Modul V · Agen perubahan', time: '19.46–19.50',
+    id: 'm5', nav: 'Modul V', pill: 'Langkah 4 · Modul V', title: 'Menjadi Agen Perubahan bagi Tim', time: '19.46–19.50',
     notes: {
-      summary: 'Ringkasan: tiga peran AM dan ADKAR',
+      summary: 'Ringkasan materi: tiga peran AM dan ADKAR',
       bullets: [
         'Tiga peran AM: menerjemahkan arahan menjadi arti praktis, mendengarkan keberatan sejak awal, memberi contoh dengan mencoba lebih dulu.',
         'ADKAR (Prosci): Awareness (paham alasannya), Desire (mau terlibat), Knowledge (tahu caranya), Ability (bisa melakukannya), Reinforcement (perubahan bertahan).',
@@ -149,146 +169,135 @@ const SECTIONS = [
       ],
     },
     fields: [
-      { k: 'm5_situasi', t: 'area', label: 'Satu perubahan yang akan saya bawa ke tim' },
-      { k: 'm5_huruf', t: 'radio', label: 'Huruf ADKAR yang paling mungkin macet di tim saya', options: ['Awareness', 'Desire', 'Knowledge', 'Ability', 'Reinforcement'], cols: 2 },
-      { k: 'm5_langkah', t: 'area', label: 'Langkah konkret saya untuk huruf itu' },
+      { k: 'm5_situasi', t: 'area', label: 'M5.1 Satu perubahan yang akan saya bawa ke tim' },
+      { k: 'm5_huruf', t: 'radio', label: 'M5.2 Huruf ADKAR yang paling mungkin macet di tim saya', options: ['Awareness', 'Desire', 'Knowledge', 'Ability', 'Reinforcement'], cols: 2 },
+      { k: 'm5_langkah', t: 'area', label: 'M5.3 Langkah konkret saya untuk huruf itu' },
     ],
   },
   {
-    id: 'diskusi', title: 'Diskusi kelompok', time: '19.50–20.05',
+    id: 'diskusi', nav: 'Diskusi', pill: 'Langkah 5 · Diskusi Kelompok', title: 'Diskusi Kelompok', time: '19.50–20.05',
     intro: 'Kelompok berisi 5 orang, 12 menit. Bagi peran: fasilitator, pencatat waktu, dan juru bicara.',
     caseBlock: true,
     fields: [
-      { k: 'd_q1', t: 'area', label: '1. Di tahap change curve mana orang-orang dalam kasus ini? Apa sumber penolakannya?' },
-      { k: 'd_q2', t: 'area', label: '2. Apa yang bisa dikendalikan, dipengaruhi, dan cukup dipantau oleh AM?' },
-      { k: 'd_q3', t: 'area', label: '3. Apa prioritas AM di dua minggu pertama, dan bagaimana AM menjaga ketangguhan dirinya?' },
-      { k: 'd_q4', t: 'area', label: '4. Dengan ADKAR, huruf mana yang macet? Apa langkah konkret AM?' },
-      { k: 'd_temuan', t: 'area', label: 'Tiga temuan utama untuk dibagikan (maksimal 2 menit)' },
+      { k: 'd_q1', t: 'area', label: 'D1 Di tahap change curve mana orang-orang dalam kasus ini? Apa sumber penolakannya?' },
+      { k: 'd_q2', t: 'area', label: 'D2 Apa yang bisa dikendalikan, dipengaruhi, dan cukup dipantau oleh AM?' },
+      { k: 'd_q3', t: 'area', label: 'D3 Apa prioritas AM di dua minggu pertama, dan bagaimana AM menjaga ketangguhan dirinya?' },
+      { k: 'd_q4', t: 'area', label: 'D4 Dengan ADKAR, huruf mana yang macet? Apa langkah konkret AM?' },
+      { k: 'd_temuan', t: 'area', label: 'D5 Tiga temuan utama untuk dibagikan (maksimal 2 menit)' },
     ],
   },
   {
-    id: 'kasus', title: 'Kasus sendiri', time: '20.05–20.20',
+    id: 'kasus', nav: 'Kasus Saya', pill: 'Langkah 5 · Kasus Saya', title: 'Kasus Saya Sendiri', time: '20.05–20.20',
     intro: 'Isi sendiri 4 menit, lalu bahas berpasangan 4 menit. Saat menjadi pendengar, ajukan pertanyaan klarifikasi saja selama dua menit pertama.',
     fields: [
-      { k: 'k1', t: 'area', label: '1. Perubahan yang sedang saya hadapi' },
-      { k: 'k2', t: 'radio', label: '2. Tahap change curve saya saat ini', options: ['Penyangkalan', 'Penolakan', 'Eksplorasi', 'Komitmen'], cols: 2 },
-      { k: 'k3', t: 'area', label: '3. Yang bisa saya kendalikan dan pengaruhi' },
-      { k: 'k4', t: 'area', label: '4. Satu langkah yang saya ambil minggu ini' },
-      { k: 'k5', t: 'text', label: '5. Orang yang perlu saya ajak bicara' },
-      { k: 'k_masukan', t: 'area', label: 'Masukan dari pasangan diskusi' },
+      { k: 'k1', t: 'area', label: 'K1 Perubahan yang sedang saya hadapi' },
+      { k: 'k2', t: 'radio', label: 'K2 Tahap change curve saya saat ini', options: ['Penyangkalan', 'Penolakan', 'Eksplorasi', 'Komitmen'], cols: 2 },
+      { k: 'k3', t: 'area', label: 'K3 Yang bisa saya kendalikan dan pengaruhi' },
+      { k: 'k4', t: 'area', label: 'K4 Satu langkah yang saya ambil minggu ini' },
+      { k: 'k5', t: 'text', label: 'K5 Orang yang perlu saya ajak bicara' },
+      { k: 'k_masukan', t: 'area', label: 'K6 Masukan dari pasangan diskusi' },
     ],
   },
   {
-    id: 'qa', title: 'Tanya jawab', time: '20.20–20.45',
+    id: 'qa', nav: 'Tanya Jawab', pill: 'Langkah 6', title: 'Tanya Jawab', time: '20.20–20.45',
     fields: [
       { k: 'qa_tanya', t: 'area', label: 'Pertanyaan yang ingin saya ajukan' },
       { k: 'qa_jawab', t: 'area', label: 'Jawaban dan catatan yang saya dapat' },
     ],
   },
   {
-    id: 'komitmen', title: 'Komitmen pribadi', time: '20.45–21.00',
+    id: 'komitmen', nav: 'Komitmen', pill: 'Langkah 7', title: 'Komitmen Pribadi', time: '20.45–21.00',
     intro: 'Tulis komitmen yang bisa dicek orang lain: sebutkan perilaku, waktu, dan cara mengeceknya.',
     examples: true,
     fields: [
-      { k: 'c1', t: 'area', label: '1. Perubahan terbesar yang saya hadapi sebagai AM' },
-      { k: 'c2', t: 'area', label: '2. Satu kebiasaan yang akan saya mulai' },
-      { k: 'c3', t: 'area', label: '3. Satu kebiasaan yang akan saya hentikan' },
-      { k: 'c4', t: 'area', label: '4. Cara saya membantu tim beradaptasi' },
-      { k: 'c5', t: 'text', label: '5. Orang yang saya minta mengingatkan saya' },
-      { k: 'c6', t: 'date', label: '6. Tanggal saya meninjau komitmen ini' },
+      { k: 'c1', t: 'area', label: 'C1 Perubahan terbesar yang saya hadapi sebagai AM' },
+      { k: 'c2', t: 'area', label: 'C2 Satu kebiasaan yang akan saya mulai' },
+      { k: 'c3', t: 'area', label: 'C3 Satu kebiasaan yang akan saya hentikan' },
+      { k: 'c4', t: 'area', label: 'C4 Cara saya membantu tim beradaptasi' },
+      { k: 'c5', t: 'text', label: 'C5 Teman akuntabilitas: orang yang saya minta mengingatkan saya' },
+      { k: 'c6', t: 'date', label: 'C6 Tanggal saya meninjau komitmen ini' },
     ],
-    share: true,
   },
   {
-    id: 'penutup', title: 'Post-test dan evaluasi', time: 'Setelah 21.00', dark: true,
-    intro: 'Dua langkah terakhir, sekitar 10 menit. Gunakan nama yang sama dengan pre-test agar hasilnya bisa dibandingkan.',
-    tests: [
-      { label: 'Kerjakan post-test', note: 'Dibuka fasilitator di akhir sesi.', path: '/post' },
-      { label: 'Isi evaluasi sesi', note: 'Masukan Anda membantu sesi berikutnya.', path: '/evaluasi' },
+    id: 'posttest', nav: 'Posttest & Evaluasi', pill: 'Langkah 8', title: 'Posttest dan Evaluasi', time: 'Setelah 21.00',
+    kind: 'link',
+    intro: 'Dua langkah terakhir, sekitar 10 menit. Gunakan nama yang sama dengan pretest agar hasilnya bisa dibandingkan.',
+    links: [
+      { flag: '_post', label: 'Buka Posttest', path: '/post', note: 'Dibuka fasilitator di akhir sesi.' },
+      { flag: '_eval', label: 'Buka Evaluasi', path: '/evaluasi', note: 'Masukan Anda membantu sesi berikutnya.' },
     ],
-    fields: [],
+  },
+  {
+    id: 'selesai', nav: 'Selesai', pill: 'Langkah 9', title: 'Terima Kasih!', kind: 'finish',
   },
 ];
 
-const ALL_KEYS = SECTIONS.flatMap((s) => s.fields.map((f) => f.k));
+const FORM_KEYS = STEPS.flatMap((s) => (s.fields || []).map((f) => f.k));
 
-/* ------------------------------------------------------------------ helpers */
+/* ------------------------------------------------------------------ state helpers */
 const filled = (k) => {
   const v = data[k];
-  return Array.isArray(v) ? v.length > 0 : typeof v === 'string' && v.trim() !== '';
+  return Array.isArray(v) ? v.length > 0 : typeof v === 'string' ? v.trim() !== '' : !!v;
 };
-const sectionDone = (s) => s.fields.length > 0 && s.fields.every((f) => filled(f.k));
+const identityDone = () => filled('nama') && filled('satker');
+function stepDone(s) {
+  if (s.kind === 'link') return s.links.every((l) => data[l.flag]);
+  if (s.kind === 'finish') return !!data._finished;
+  return (s.fields || []).every((f) => !f.req || filled(f.k)) && (s.fields || []).some((f) => filled(f.k));
+}
+const stepIndex = (id) => Math.max(0, STEPS.findIndex((s) => s.id === id));
+let current = identityDone() ? stepIndex(data._step || 'pembuka') : 0;
 
 let saveTimer;
+function flash(text, cls) {
+  const el = document.getElementById('save-indicator');
+  if (!el) return;
+  el.textContent = text;
+  el.className = `save-indicator show ${cls}`;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { el.className = 'save-indicator'; }, 1400);
+}
 function persist() {
   const ok = store.save(data);
-  const dot = document.querySelector('.save-dot');
-  if (dot) {
-    dot.textContent = ok ? 'Tersimpan' : 'Gagal menyimpan';
-    dot.classList.toggle('on', ok);
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => { dot.textContent = ''; dot.classList.remove('on'); }, 1600);
-  }
-  updateProgress();
+  flash(ok ? 'Tersimpan' : 'Gagal menyimpan', ok ? 'saved' : 'error');
+  refreshNav();
 }
 
-function updateProgress() {
-  const n = ALL_KEYS.filter(filled).length;
-  const pct = Math.round((n / ALL_KEYS.length) * 100);
-  const fill = document.querySelector('.bar-fill');
-  const txt = document.querySelector('.bar-text');
-  if (fill) fill.style.width = pct + '%';
-  if (txt) txt.textContent = `${pct}% terisi`;
-  for (const s of SECTIONS) {
-    const a = document.querySelector(`.toc a[href="#${s.id}"]`);
-    if (a) a.classList.toggle('done', sectionDone(s));
-  }
-}
-
-function toast(msg) {
-  const t = document.querySelector('.toast');
-  if (!t) return;
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2200);
-}
-
-/* ------------------------------------------------------------------ field renderers */
-function fieldEl(f) {
+/* ------------------------------------------------------------------ fields */
+function fieldEl(f, onChange) {
   const id = `f_${f.k}`;
-  const hint = f.hint ? h('span', { class: 'hint' }, f.hint) : null;
-  const set = (v) => { data[f.k] = v; persist(); };
+  const hint = f.hint ? h('p', { class: 'hint' }, f.hint) : null;
+  const set = (v) => { data[f.k] = v; persist(); if (onChange) onChange(); };
+  const lbl = () => h('label', { for: id }, f.label, f.req ? h('em', {}, ' *') : null);
 
   if (f.t === 'text' || f.t === 'date') {
     const input = h('input', { id, type: f.t, autocomplete: f.auto || 'off' });
     input.value = data[f.k] || '';
     input.addEventListener('input', () => set(input.value));
-    return h('div', { class: 'field' }, h('label', { for: id }, f.label, hint), input);
+    return h('div', { class: 'field-block' }, lbl(), hint, input);
   }
   if (f.t === 'area') {
-    const ta = h('textarea', { id, rows: '3' });
+    const ta = h('textarea', { id, rows: '4' });
     ta.value = data[f.k] || '';
-    const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.max(96, ta.scrollHeight + 4) + 'px'; };
-    ta.addEventListener('input', () => { set(ta.value); grow(); });
-    requestAnimationFrame(grow);
-    return h('div', { class: 'field' }, h('label', { for: id }, f.label, hint), ta);
+    ta.addEventListener('input', () => set(ta.value));
+    return h('div', { class: 'field-block' }, lbl(), hint, ta);
   }
   if (f.t === 'select') {
     const sel = h('select', { id }, f.options.map((o) => h('option', { value: o }, o === '' ? 'Pilih…' : `Kelompok ${o}`)));
     sel.value = data[f.k] || '';
-    sel.addEventListener('change', () => { set(sel.value); renderCase(); });
-    return h('div', { class: 'field' }, h('label', { for: id }, f.label, hint), sel);
+    sel.addEventListener('change', () => set(sel.value));
+    return h('div', { class: 'field-block' }, lbl(), hint, sel);
   }
   if (f.t === 'radio' || f.t === 'check') {
     const multi = f.t === 'check';
     const cur = multi ? (Array.isArray(data[f.k]) ? data[f.k] : []) : data[f.k];
-    const live = f.live === 'overload' ? h('div', { class: 'live' }) : null;
+    const live = f.live === 'overload' ? h('div') : null;
     const updateLive = () => {
       if (!live) return;
       live.replaceChildren();
       const n = (data[f.k] || []).length;
-      if (n >= 3) live.append(h('div', { class: 'callout' }, `${n} dari 5 tanda. Ini sinyal untuk menurunkan beban: delegasikan, minta kejelasan prioritas kepada atasan, atau bicarakan dengan HR.`));
-      else if (n > 0) live.append(h('div', { class: 'callout ok' }, `${n} dari 5 tanda. Tetap waspadai, terutama saat beban kerja naik.`));
+      if (n >= 3) live.append(h('div', { class: 'notice warn' }, `${n} dari 5 tanda. Ini sinyal untuk menurunkan beban: delegasikan, minta kejelasan prioritas kepada atasan, atau bicarakan dengan HR.`));
+      else if (n > 0) live.append(h('div', { class: 'notice' }, `${n} dari 5 tanda. Tetap waspadai, terutama saat beban kerja naik.`));
     };
     const box = h('div', { class: `choices${f.cols === 2 ? ' cols2' : ''}`, role: multi ? 'group' : 'radiogroup', 'aria-labelledby': `${id}_l` },
       f.options.map((o) => {
@@ -297,16 +306,15 @@ function fieldEl(f) {
         inp.addEventListener('change', () => {
           if (multi) {
             const arr = new Set(Array.isArray(data[f.k]) ? data[f.k] : []);
-            inp.checked ? arr.add(o) : arr.delete(o);
+            if (inp.checked) arr.add(o); else arr.delete(o);
             set(f.options.filter((x) => arr.has(x)));
           } else set(o);
           updateLive();
         });
         return h('label', { class: 'choice' }, inp, h('span', {}, o));
       }));
-    const wrap = h('div', { class: 'field' }, h('div', { class: 'label', id: `${id}_l` }, f.label, hint), box, live);
     updateLive();
-    return wrap;
+    return h('div', { class: 'field-block' }, h('div', { class: 'label', id: `${id}_l` }, f.label), hint, box, live);
   }
   return h('div');
 }
@@ -322,28 +330,32 @@ function notesEl(n) {
     n.bullets ? h('ul', {}, n.bullets.map((b) => h('li', {}, b))) : null);
 }
 
-function testsEl(tests, dark) {
-  if (!tests) return null;
-  return h('div', { class: 'btn-row' }, tests.map((t) => h('div', { class: 'test-card', style: 'flex:1 1 220px' },
-    h('a', { class: `btn ${dark ? 'light' : 'dark'}`, href: TESTS + t.path, target: '_blank', rel: 'noopener' }, `${t.label} ↗`),
-    h('p', { class: 'hint', style: dark ? 'color:#C9D1DB' : '' }, t.note))));
+function welcomeEl() {
+  return [
+    h('p', {}, 'Sesi ini membekali Anda untuk bersikap positif dan tetap efektif saat perubahan datang, sekaligus membantu tim ikut beradaptasi ketika Anda menjadi Asisten Manajer.'),
+    h('div', { class: 'card emphasis' },
+      h('h3', {}, 'Format Sesi'),
+      h('p', {}, 'Tatap muka, 120 menit, Kamis 10 Desember 2026. Workbook digital ini Anda isi selama sesi berlangsung.')),
+    h('h3', {}, 'Alur Sesi'),
+    h('div', { class: 'session-map' }, AGENDA.map(([t, a]) => h('div', { class: 'session-map-item' }, h('span', { class: 'pill' }, t), h('p', {}, a)))),
+    h('h3', {}, 'Cara Pakai Workbook'),
+    h('p', {}, 'Isian tersimpan otomatis di perangkat ini. Anda bisa menutup browser kapan saja dan melanjutkan dari perangkat yang sama. Di akhir sesi, unduh workbook sebagai PDF untuk arsip pribadi.'),
+    h('h3', {}, 'Refleksi Pembuka'),
+  ];
 }
 
-let caseHost;
-function renderCase() {
-  if (!caseHost) return;
-  caseHost.replaceChildren();
-  const g = data.kelompok;
-  const key = caseForGroup(g);
+function caseEl() {
+  const key = caseForGroup(data.kelompok);
   if (!key) {
-    caseHost.append(h('div', { class: 'callout' }, 'Pilih nomor kelompok di bagian Identitas agar kasus kelompok Anda muncul di sini.'));
-    return;
+    const sel = h('select', { id: 'f_kelompok_d' }, ['', '1', '2', '3', '4', '5', '6', '7', '8'].map((o) => h('option', { value: o }, o === '' ? 'Pilih…' : `Kelompok ${o}`)));
+    sel.addEventListener('change', () => { data.kelompok = sel.value; persist(); render(); });
+    return h('div', { class: 'field-block' }, h('label', { for: 'f_kelompok_d' }, 'Nomor kelompok Anda'), h('p', { class: 'hint' }, 'Kasus kelompok Anda akan muncul setelah nomor dipilih.'), sel);
   }
   const c = CASES[key];
-  caseHost.append(h('div', { class: 'case' },
-    h('p', { class: 'tag' }, `KASUS ${key} · KELOMPOK ${g}`),
+  return h('div', { class: 'case-block' },
+    h('p', { class: 'case-tag' }, `Kasus ${key} · Kelompok ${data.kelompok}`),
     h('h3', {}, c.title),
-    h('p', { style: 'margin:0' }, c.text)));
+    h('p', {}, c.text));
 }
 
 function examplesEl() {
@@ -359,13 +371,23 @@ function examplesEl() {
       h('tbody', {}, rows.map((r) => h('tr', {}, r.map((c) => h('td', {}, c)))))));
 }
 
+function linksEl(s) {
+  return h('div', { class: `link-actions${s.links.length > 1 ? ' two' : ''}` }, s.links.map((l) => {
+    const mark = h('span', { class: 'done-mark' }, data[l.flag] ? '✓ Sudah dibuka' : '');
+    const a = h('a', { class: 'btn btn-primary', href: TESTS + l.path, target: '_blank', rel: 'noopener' }, `${l.label} ↗`);
+    a.addEventListener('click', () => { data[l.flag] = true; persist(); mark.textContent = '✓ Sudah dibuka'; });
+    return h('div', { class: 'link-card' }, a, h('p', {}, l.note), mark);
+  }));
+}
+
+function fmtDate(v) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) return v || '';
+  const [y, m, d] = v.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
 function commitmentText() {
   const d = (k) => (data[k] || '').trim() || '-';
-  let tgl = d('c6');
-  if (/^\d{4}-\d{2}-\d{2}$/.test(tgl)) {
-    const [y, m, dd] = tgl.split('-').map(Number);
-    tgl = new Date(y, m - 1, dd).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-  }
   return [
     `Komitmen saya sebagai Asisten Manajer (${d('nama')})`,
     '',
@@ -374,70 +396,146 @@ function commitmentText() {
     `3. Kebiasaan yang saya hentikan: ${d('c3')}`,
     `4. Cara saya membantu tim beradaptasi: ${d('c4')}`,
     `5. Pengingat saya: ${d('c5')}`,
-    `6. Tanggal peninjauan: ${tgl}`,
+    `6. Tanggal peninjauan: ${fmtDate(d('c6'))}`,
     '',
     'Tolong ingatkan saya kalau saya mulai keluar jalur.',
   ].join('\n');
 }
 
-function shareEl() {
+function finishEl() {
   const copy = async () => {
-    try { await navigator.clipboard.writeText(commitmentText()); toast('Komitmen tersalin.'); }
-    catch { toast('Tidak bisa menyalin di browser ini.'); }
+    try { await navigator.clipboard.writeText(commitmentText()); flash('Komitmen tersalin', 'saved'); }
+    catch { flash('Tidak bisa menyalin', 'error'); }
   };
   const wa = () => window.open(`https://wa.me/?text=${encodeURIComponent(commitmentText())}`, '_blank', 'noopener');
-  return h('div', { class: 'no-print' },
-    h('p', { class: 'hint', style: 'margin-top:18px' }, 'Kirim komitmen ini kepada orang di nomor 5 agar ia bisa mengingatkan Anda.'),
-    h('div', { class: 'btn-row', style: 'margin-top:8px' },
-      h('button', { class: 'btn', type: 'button', onclick: wa }, 'Kirim lewat WhatsApp'),
-      h('button', { class: 'btn ghost', type: 'button', onclick: copy }, 'Salin teks'),
-      h('button', { class: 'btn ghost', type: 'button', onclick: () => window.print() }, 'Simpan sebagai PDF')));
+  const pdf = () => { data._finished = true; persist(); buildPrintSheet(); window.print(); };
+  return [
+    h('p', {}, 'Seluruh isian workbook Anda tersimpan di perangkat ini. Unduh workbook sebagai dokumen kerja pribadi, lalu kirim komitmen Anda kepada teman akuntabilitas agar ia bisa mengingatkan Anda.'),
+    h('div', { class: 'step-actions', style: 'justify-content:flex-start' },
+      h('button', { type: 'button', class: 'btn btn-primary', onclick: pdf }, 'Unduh Workbook (PDF)'),
+      h('button', { type: 'button', class: 'btn btn-ghost', onclick: wa }, 'Kirim Komitmen via WhatsApp'),
+      h('button', { type: 'button', class: 'btn btn-ghost', onclick: copy }, 'Salin Komitmen')),
+  ];
 }
 
-function sectionEl(s) {
-  const sec = h('section', { class: `sec${s.dark ? ' dark' : ''}`, id: s.id },
-    h('div', { class: 'sec-head' }, h('h2', {}, s.title), h('span', { class: 'time' }, s.time)),
-    s.intro ? h('p', { class: 'intro' }, s.intro) : null,
+/* ------------------------------------------------------------------ print sheet */
+function buildPrintSheet() {
+  const sheet = document.getElementById('print-sheet');
+  const val = (f) => {
+    const v = data[f.k];
+    if (Array.isArray(v)) return v.join(', ');
+    if (f.t === 'date') return fmtDate(v);
+    if (f.t === 'select' && v) return `Kelompok ${v}`;
+    return v || '';
+  };
+  const secs = STEPS.filter((s) => s.fields && s.id !== 'identitas').map((s) => {
+    const rows = s.fields.filter((f) => filled(f.k)).map((f) => h('div', { class: 'ps-row' }, h('b', {}, f.label), h('span', {}, val(f))));
+    if (!rows.length) return null;
+    const caseLine = s.caseBlock && caseForGroup(data.kelompok) ? h('p', {}, `Kasus ${caseForGroup(data.kelompok)}: ${CASES[caseForGroup(data.kelompok)].title}`) : null;
+    return h('div', { class: 'ps-sec' }, h('h2', {}, `${s.pill} · ${s.title}`), caseLine, rows);
+  });
+  sheet.replaceChildren(
+    h('div', { class: 'ps-head' },
+      h('h1', {}, 'Workbook · Adapting to Change'),
+      h('p', {}, 'PPK Staf menuju Asisten Manajer OJK 2026 · Kamis, 10 Desember 2026'),
+      h('p', {}, `${data.nama || '-'} · ${data.satker || '-'}${data.kelompok ? ` · Kelompok ${data.kelompok}` : ''}`)),
+    secs);
+}
+
+/* ------------------------------------------------------------------ navigation */
+function go(i) {
+  if (i > 0 && !identityDone()) { flash('Isi nama dan satuan kerja dulu', 'error'); i = 0; }
+  current = Math.max(0, Math.min(STEPS.length - 1, i));
+  data._step = STEPS[current].id;
+  store.save(data);
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function refreshNav() {
+  const nav = document.getElementById('step-nav');
+  if (!nav) return;
+  nav.querySelectorAll('button').forEach((b, i) => {
+    b.classList.toggle('active', i === current);
+    b.classList.toggle('done', stepDone(STEPS[i]));
+    b.disabled = i > 0 && !identityDone();
+  });
+  const done = STEPS.filter(stepDone).length;
+  document.getElementById('progress-fill').style.width = `${Math.round((done / STEPS.length) * 100)}%`;
+  const next = document.querySelector('.step.active [data-next]');
+  if (next && current === 0) next.disabled = !identityDone();
+}
+
+function stepEl(s, i) {
+  const card = h('div', { class: 'card' },
+    s.time ? h('span', { class: 'time-tag' }, s.time) : null,
+    h('span', { class: 'pill' }, s.pill),
+    h('h2', {}, s.title),
+    s.welcome ? welcomeEl() : null,
+    s.intro ? h('p', { class: s.welcome ? '' : 'muted' }, s.intro) : null,
     notesEl(s.notes),
-    s.examples ? examplesEl() : null);
-  if (s.caseBlock) { caseHost = h('div'); sec.append(caseHost); }
-  for (const f of s.fields) sec.append(fieldEl(f));
-  if (s.tests) sec.append(testsEl(s.tests, s.dark));
-  if (s.share) sec.append(shareEl());
-  return sec;
+    s.examples ? examplesEl() : null,
+    s.caseBlock ? caseEl() : null);
+
+  if (s.fields) {
+    const grid = h('div', { class: 'form-grid' });
+    for (const f of s.fields) grid.append(fieldEl(f, s.id === 'identitas' ? refreshNav : null));
+    card.append(grid);
+  }
+  if (s.kind === 'link') card.append(linksEl(s));
+  if (s.kind === 'finish') card.append(...finishEl());
+
+  const nextStep = STEPS[i + 1];
+  const actions = h('div', { class: 'step-actions' },
+    i > 0 ? h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => go(i - 1) }, '← Kembali') : h('span', { class: 'spacer' }),
+    nextStep ? h('button', { type: 'button', class: 'btn btn-primary', 'data-next': true, onclick: () => go(i + 1) }, s.next || `Lanjut ke ${nextStep.nav}`) : null);
+  if (s.kind !== 'finish' || i > 0) card.append(actions);
+
+  return h('section', { class: `step${i === current ? ' active' : ''}`, 'data-step': s.id }, card);
 }
 
 /* ------------------------------------------------------------------ page */
 function render() {
   const app = document.getElementById('app');
-  const hero = h('header', { class: 'hero' }, h('div', { class: 'wrap' },
-    h('p', { class: 'eyebrow' }, 'PPK Staf menuju Asisten Manajer OJK 2026'),
-    h('h1', {}, 'Adapting to Change'),
-    h('p', { class: 'sub' }, 'Navigating Change with Agility and Resilience · Workbook peserta'),
-    h('p', { class: 'meta' }, 'Kamis, 10 Desember 2026 · 19.00–21.00 WIB · Fasilitator: Rono Jatmiko'),
-    h('p', { class: 'saved-note no-print' }, 'Jawaban Anda tersimpan otomatis di perangkat ini dan tidak dikirim ke mana pun. Buka workbook dari browser yang sama agar isian tidak hilang.')));
 
-  const bar = h('div', { class: 'bar no-print' }, h('div', { class: 'wrap' },
-    h('div', { class: 'bar-track', role: 'progressbar', 'aria-label': 'Kemajuan pengisian' }, h('div', { class: 'bar-fill' })),
-    h('span', { class: 'bar-text' }, '0% terisi'),
-    h('span', { class: 'save-dot', 'aria-live': 'polite' })));
+  const logo = h('img', { src: LOGO, alt: 'Performa', class: 'logo-img' });
+  const word = h('span', { class: 'logo-word hidden' }, 'PERFORMA');
+  logo.addEventListener('error', () => { logo.classList.add('hidden'); word.classList.remove('hidden'); });
 
-  const toc = h('ul', { class: 'toc no-print' }, SECTIONS.map((s) => h('li', {}, h('a', { href: `#${s.id}` }, s.title.replace(/^Modul (\w+) · .*/, 'Modul $1')))));
+  const resume = identityDone() && current > 0
+    ? h('div', { class: 'resume-banner' },
+      h('span', {}, `Selamat datang kembali, ${data.nama}. Anda sedang di ${STEPS[current].nav}.`),
+      h('button', { type: 'button', class: 'link-btn', onclick: () => {
+        if (!window.confirm('Mulai ulang akan menghapus semua isian workbook di perangkat ini. Lanjutkan?')) return;
+        store.clear(); data = {}; current = 0; render();
+      } }, 'mulai ulang'))
+    : null;
 
-  const reset = () => {
-    if (!window.confirm('Hapus semua isian workbook di perangkat ini? Isian yang terhapus tidak bisa dikembalikan.')) return;
-    store.clear(); data = {}; render(); toast('Isian dihapus.');
-  };
+  const header = h('header', { class: 'app-header no-print' },
+    h('div', { class: 'app-header-inner' },
+      h('div', { class: 'brand' }, logo, word,
+        h('div', { class: 'brand-titles' },
+          h('h1', {}, 'Adapting to Change'),
+          h('p', {}, 'PPK Staf menuju Asisten Manajer OJK 2026 · OJK Institute'))),
+      h('span', { class: 'badge' }, 'Digital Workbook')),
+    resume);
 
-  const main = h('main', { class: 'wrap' }, toc, SECTIONS.map(sectionEl),
-    h('footer', {},
-      h('p', {}, 'Workbook · Adapting to Change · PPK Staf menuju Asisten Manajer OJK 2026'),
-      h('button', { type: 'button', onclick: reset }, 'Hapus semua isian di perangkat ini')));
+  const nav = h('nav', { class: 'step-nav', id: 'step-nav', 'aria-label': 'Navigasi langkah' },
+    STEPS.map((s, i) => h('button', { type: 'button', onclick: () => go(i) }, s.nav)));
 
-  app.replaceChildren(hero, bar, main, h('div', { class: 'toast', role: 'status' }));
-  renderCase();
-  updateProgress();
+  const progress = h('div', { class: 'progress-wrap no-print' },
+    h('div', { class: 'progress-bar' }, h('div', { class: 'progress-fill', id: 'progress-fill' })),
+    nav);
+
+  const main = h('main', { id: 'app-main' }, STEPS.map(stepEl));
+
+  app.replaceChildren(
+    h('div', { id: 'save-indicator', class: 'save-indicator', 'aria-live': 'polite' }),
+    header, progress, main,
+    h('div', { id: 'print-sheet', class: 'print-only' }),
+    h('footer', { class: 'app-footer no-print' }, 'PERFORMA · ADAPTING TO CHANGE · PPK STAF MENUJU ASISTEN MANAJER OJK 2026'));
+  refreshNav();
 }
 
+window.addEventListener('beforeprint', buildPrintSheet);
 render();
-window.addEventListener('beforeprint', () => document.querySelectorAll('textarea').forEach((t) => { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; }));

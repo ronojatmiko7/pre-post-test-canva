@@ -23,7 +23,7 @@ Sessions:
 
 ## Workbooks
 
-A workbook is a static page in `workbook/<name>/` (`index.html`, `wb.js`, `wb.css`). Answers stay in the participant's browser (localStorage); nothing is sent to the database. The workbook links to the session's pre-test, post-test and evaluation on this same site.
+A workbook is a static page in `workbook/<name>/` (`index.html`, `wb.js`, `wb.css`), laid out like the Jasa Raharja workbooks: Performa header, progress bar, step pills, one step per screen, a resume banner and a PDF summary sheet. Answers stay in the participant's browser (localStorage); nothing is sent to the database. The header logo is read from `workbook/assets/performa_logo.png` and falls back to a PERFORMA wordmark when that file is missing. The workbook links to the session's pre-test, post-test and evaluation on this same site.
 
 | Workbook | Path | Session |
 | --- | --- | --- |
