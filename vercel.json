@@ -72,6 +72,31 @@
       "source": "/bk/eval",
       "destination": "/s/canva-dasar-jr-bengkulu/evaluasi",
       "permanent": false
+    },
+    {
+      "source": "/ojk",
+      "destination": "/workbook/ojk/",
+      "permanent": false
+    },
+    {
+      "source": "/ojk/pre",
+      "destination": "/s/adapting-to-change-ojk/pre",
+      "permanent": false
+    },
+    {
+      "source": "/ojk/post",
+      "destination": "/s/adapting-to-change-ojk/post",
+      "permanent": false
+    },
+    {
+      "source": "/ojk/eval",
+      "destination": "/s/adapting-to-change-ojk/evaluasi",
+      "permanent": false
+    },
+    {
+      "source": "/ojk/admin",
+      "destination": "/admin/adapting-to-change-ojk",
+      "permanent": false
     }
   ]
 }

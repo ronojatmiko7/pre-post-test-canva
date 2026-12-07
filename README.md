@@ -1,6 +1,6 @@
 # Performa Training Tests
 
-Pre-test, post-test and evaluation form for Performa trainings. No workbook, only the tests.
+Pre-test, post-test and evaluation form for Performa trainings, plus a digital workbook where a session has one.
 Static site (no build step) on Vercel, data in Supabase, source on GitHub.
 
 ## Links (per session)
@@ -19,6 +19,15 @@ Sessions:
 | --- | --- | --- |
 | `canva-dasar-jr-batam` | PT Jasa Raharja Kantor Batam | `/c`, `/pre`, `/post`, `/eval` |
 | `canva-dasar-jr-bengkulu` | PT Jasa Raharja Kantor Wilayah Bengkulu | `/bk`, `/bk/pre`, `/bk/post`, `/bk/eval` |
+| `adapting-to-change-ojk` | OJK Institute · PPK Staf menuju Asisten Manajer OJK 2026 | `/ojk` (workbook), `/ojk/pre`, `/ojk/post`, `/ojk/eval`, `/ojk/admin` |
+
+## Workbooks
+
+A workbook is a static page in `workbook/<name>/` (`index.html`, `wb.js`, `wb.css`). Answers stay in the participant's browser (localStorage); nothing is sent to the database. The workbook links to the session's pre-test, post-test and evaluation on this same site.
+
+| Workbook | Path | Session |
+| --- | --- | --- |
+| Adapting to Change (OJK) | `/workbook/ojk/` (short: `/ojk`) | `adapting-to-change-ojk` |
 
 ## How a session runs
 
