@@ -1,12 +1,13 @@
 // Digital workbook "Adapting to Change" (PPK Staf menuju Asisten Manajer OJK 2026).
-// Same layout and navigation as the Jasa Raharja workbooks: Performa header, progress bar,
+// Same layout and navigation as the Jasa Raharja workbooks: OJK + ILM header, progress bar,
 // step pills, one step per screen, "Lanjut ke ..." buttons, resume banner, PDF summary sheet.
 // Answers stay in this browser (localStorage); nothing is sent anywhere.
 // Pre-test, post-test and evaluation run on this same site under /s/adapting-to-change-ojk.
 
 const TESTS = '/s/adapting-to-change-ojk';
 const STORE = 'wb:adapting-to-change-ojk:v1';
-const LOGO = '/workbook/assets/performa_logo.png';
+const LOGO_OJK = '/workbook/assets/ojk_logo.png';
+const LOGO_ILM = '/workbook/assets/ilm_logo.png';
 
 /* ------------------------------------------------------------------ storage */
 const store = {
@@ -498,9 +499,9 @@ function stepEl(s, i) {
 function render() {
   const app = document.getElementById('app');
 
-  const logo = h('img', { src: LOGO, alt: 'Performa', class: 'logo-img' });
-  const word = h('span', { class: 'logo-word hidden' }, 'PERFORMA');
-  logo.addEventListener('error', () => { logo.classList.add('hidden'); word.classList.remove('hidden'); });
+  const logos = h('div', { class: 'logo-chip' },
+    h('img', { src: LOGO_OJK, alt: 'Otoritas Jasa Keuangan', class: 'lg-ojk' }),
+    h('img', { src: LOGO_ILM, alt: 'ILM · Creating Happy Leaders', class: 'lg-ilm' }));
 
   const resume = identityDone() && current > 0
     ? h('div', { class: 'resume-banner' },
@@ -513,7 +514,7 @@ function render() {
 
   const header = h('header', { class: 'app-header no-print' },
     h('div', { class: 'app-header-inner' },
-      h('div', { class: 'brand' }, logo, word,
+      h('div', { class: 'brand' }, logos,
         h('div', { class: 'brand-titles' },
           h('h1', {}, 'Adapting to Change'),
           h('p', {}, 'PPK Staf menuju Asisten Manajer OJK 2026 · OJK Institute'))),
@@ -533,7 +534,7 @@ function render() {
     h('div', { id: 'save-indicator', class: 'save-indicator', 'aria-live': 'polite' }),
     header, progress, main,
     h('div', { id: 'print-sheet', class: 'print-only' }),
-    h('footer', { class: 'app-footer no-print' }, 'PERFORMA · ADAPTING TO CHANGE · PPK STAF MENUJU ASISTEN MANAJER OJK 2026'));
+    h('footer', { class: 'app-footer no-print' }, 'ADAPTING TO CHANGE · PPK STAF MENUJU ASISTEN MANAJER OJK 2026 · OJK INSTITUTE × ILM'));
   refreshNav();
 }
 

@@ -1,15 +1,18 @@
 /* Workbook OJK · same layout and navigation as the Jasa Raharja digital workbooks
-   (Performa header, progress bar, step pills, one step per screen). */
+   (header, progress bar, step pills, one step per screen), in OJK colours:
+   red #B5272D, charcoal #2F3033, warm greys. */
 :root {
-  --navy: #005073;
-  --blue: #117DAC;
-  --ink: #0D0D0D;
-  --offwhite: #F7F9FA;
-  --muted: #5B7280;
-  --line: #E1E7EA;
-  --navy-tint: #E8EEF1;
-  --blue-tint: #E4F0F6;
-  --gold: #C9A227;
+  --header: #B5272D;
+  --navy: #2F3033;
+  --blue: #B5272D;
+  --blue-dk: #931E24;
+  --ink: #1F2022;
+  --offwhite: #F7F6F5;
+  --muted: #63656A;
+  --line: #E3E1DF;
+  --navy-tint: #EFEDEB;
+  --blue-tint: #F8EBEC;
+  --gold: #FFFFFF;
   --danger: #8C3B3B;
   --danger-tint: #F6ECEC;
 
@@ -40,25 +43,23 @@ p { margin: 0 0 .75rem; }
 .loading { text-align: center; color: var(--muted); padding: 4rem 1rem; }
 
 /* ---------- Header ---------- */
-.app-header { background: var(--navy); color: #fff; padding: .85rem 1rem; }
+.app-header { background: var(--header); color: #fff; padding: .85rem 1rem; }
 .app-header-inner {
   display: flex; align-items: center; justify-content: space-between; gap: .75rem;
   max-width: 900px; margin: 0 auto; flex-wrap: wrap;
 }
 .brand { display: flex; align-items: center; gap: .65rem; }
-.logo-img { height: 40px; width: auto; background: #fff; border-radius: 6px; padding: 3px 6px; }
-.logo-word {
-  font-family: var(--font-heading); font-weight: 700; font-size: .8rem; letter-spacing: .12em;
-  background: #fff; color: var(--navy); border-radius: 6px; padding: .45rem .55rem; white-space: nowrap;
-}
+.logo-chip { display: flex; align-items: center; gap: .55rem; background: #fff; border-radius: 6px; padding: 4px 8px; }
+.logo-chip img { display: block; height: 34px; width: auto; }
+.logo-chip .lg-ilm { height: 36px; }
 .brand-titles h1 { color: #fff; }
 .brand-titles p { margin: 0; font-size: .78rem; color: rgba(255,255,255,.75); }
 .badge {
-  text-transform: uppercase; font-size: .68rem; letter-spacing: .05em; background: var(--blue);
-  color: #fff; padding: .3rem .6rem; border-radius: 999px; white-space: nowrap;
+  text-transform: uppercase; font-size: .68rem; letter-spacing: .05em; background: #fff;
+  color: var(--header); font-weight: 700; padding: .3rem .6rem; border-radius: 999px; white-space: nowrap;
 }
 .resume-banner {
-  max-width: 900px; margin: .6rem auto 0; background: rgba(255,255,255,.12); border-radius: 8px;
+  max-width: 900px; margin: .6rem auto 0; background: rgba(0,0,0,.16); border-radius: 8px;
   padding: .5rem .75rem; font-size: .85rem; display: flex; justify-content: space-between;
   align-items: center; gap: .5rem; flex-wrap: wrap;
 }
@@ -144,11 +145,11 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--blue); outl
   display: flex; align-items: flex-start; gap: .5rem; background: #fff; border: 1px solid var(--line);
   border-radius: 6px; padding: .55rem .65rem; font-size: .92rem; cursor: pointer;
 }
-.choice input { margin-top: .2rem; accent-color: var(--navy); }
+.choice input { margin-top: .2rem; accent-color: var(--blue); }
 .choice:has(input:checked) { border-color: var(--blue); background: var(--blue-tint); }
 
 .notice {
-  background: var(--blue-tint); border: 1px solid var(--blue); color: var(--navy); border-radius: 6px;
+  background: var(--blue-tint); border: 1px solid var(--blue); color: var(--ink); border-radius: 6px;
   padding: .6rem .75rem; font-size: .88rem; margin: .6rem 0 .85rem;
 }
 .notice.warn { background: var(--danger-tint); border-color: var(--danger); color: var(--danger); }
@@ -166,7 +167,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--blue); outl
   display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
 }
 .btn-primary { background: var(--blue); color: #fff; }
-.btn-primary:hover { background: var(--navy); }
+.btn-primary:hover { background: var(--blue-dk); }
 .btn-primary:disabled { background: var(--muted); cursor: not-allowed; }
 .btn-ghost { background: transparent; border-color: var(--blue); color: var(--blue); }
 .btn-ghost:hover { background: var(--blue-tint); }
@@ -198,8 +199,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--blue); outl
   .no-print, .save-indicator, .progress-wrap, .app-header, .app-footer, #app-main { display: none !important; }
   body { background: #fff; font-size: 10.5pt; }
   .print-only { display: block; }
-  .ps-head { border-bottom: 2px solid var(--navy); padding-bottom: 6pt; margin-bottom: 10pt; }
-  .ps-head h1 { color: var(--navy); font-size: 16pt; margin: 0 0 2pt; }
+  .ps-head { border-bottom: 2px solid var(--blue); padding-bottom: 6pt; margin-bottom: 10pt; }
+  .ps-head h1 { color: var(--blue); font-size: 16pt; margin: 0 0 2pt; }
   .ps-head p { margin: 0; color: #333; }
   .ps-sec { break-inside: avoid; margin-bottom: 10pt; }
   .ps-sec h2 { font-size: 12pt; margin: 0 0 4pt; border-bottom: 1px solid #ccc; padding-bottom: 2pt; }
