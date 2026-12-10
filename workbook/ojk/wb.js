@@ -77,7 +77,7 @@ const STEPS = [
   {
     id: 'pretest', nav: 'Pretest', pill: 'Langkah 3', title: 'Pretest', time: 'Sebelum sesi',
     kind: 'link',
-    intro: '10 soal pilihan ganda, sekitar 5 menit. Kerjakan sebelum materi dimulai dan gunakan nama yang sama dengan di Identitas.',
+    intro: '20 soal pilihan ganda, sekitar 10 menit. Kerjakan sebelum materi dimulai dan gunakan nama yang sama dengan di Identitas.',
     links: [{ flag: '_pre', label: 'Buka Pretest', path: '/pre', note: 'Terbuka di tab baru. Kembali ke tab ini setelah selesai.' }],
   },
   {
