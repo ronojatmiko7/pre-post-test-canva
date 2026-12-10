@@ -146,10 +146,10 @@ const STEPS = [
   {
     id: 'm4', nav: 'Modul IV', pill: 'Langkah 4 · Modul IV', title: 'Ketangguhan Pribadi', time: '19.38–19.46',
     notes: {
-      summary: 'Ringkasan materi: tekanan, STOP, optimisme, AAR, energi',
+      summary: 'Ringkasan materi: tekanan, REDA, optimisme, AAR, energi',
       bullets: [
         'Tekanan yang pas membuat tajam; tekanan berlebih menurunkan kinerja (Yerkes-Dodson).',
-        'STOP: Stop, Tarik napas, Observasi (sebut emosinya), Pilih respons. Untuk tim, pakai kalimat label: “Sepertinya Anda khawatir…”',
+        'REDA: Rehat sejenak, Embuskan napas, Deteksi emosi (sebut namanya), Ambil respons yang membantu tujuan Anda. Untuk tim, pakai kalimat label: “Sepertinya Anda khawatir…”',
         'Optimisme (Seligman): jelaskan kemunduran sebagai hal yang sementara, terbatas pada satu bagian, dan tidak sepenuhnya salah Anda.',
         'After Action Review: apa yang direncanakan, apa yang terjadi, mengapa berbeda, apa langkah berikutnya.',
         'Empat sumber energi (Loehr & Schwartz): fisik, emosi, mental, makna.',
