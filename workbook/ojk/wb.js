@@ -221,7 +221,7 @@ const STEPS = [
   {
     id: 'posttest', nav: 'Posttest & Evaluasi', pill: 'Langkah 8', title: 'Posttest dan Evaluasi', time: 'Setelah 21.00',
     kind: 'link',
-    intro: 'Langkah terakhir, sekitar 10 menit. Gunakan nama yang sama dengan pretest agar hasilnya bisa dibandingkan. Setelah posttest terkirim, tombol Isi evaluasi langsung muncul di halaman yang sama.',
+    intro: 'Langkah terakhir, sekitar 15 menit (20 soal posttest lalu evaluasi singkat). Gunakan nama yang sama dengan pretest agar hasilnya bisa dibandingkan. Setelah posttest terkirim, tombol Isi evaluasi langsung muncul di halaman yang sama.',
     links: [
       { flag: '_post', label: 'Buka Posttest & Evaluasi', path: '/post', note: 'Dibuka fasilitator di akhir sesi.' },
     ],
