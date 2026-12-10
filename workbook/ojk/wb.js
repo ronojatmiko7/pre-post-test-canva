@@ -1,10 +1,13 @@
 // Digital workbook "Adapting to Change" (PPK Staf menuju Asisten Manajer OJK 2026).
 // Same layout and navigation as the Jasa Raharja workbooks: OJK + ILM header, progress bar,
 // step pills, one step per screen, "Lanjut ke ..." buttons, resume banner, PDF summary sheet.
-// Answers stay in this browser (localStorage); nothing is sent anywhere.
-// Pre-test, post-test and evaluation run on this same site under /s/adapting-to-change-ojk.
+// Workbook answers stay in this browser (localStorage).
+// Pre-test, post-test and evaluation are answered inside the workbook itself and sent to the
+// same tt_* database functions the test app uses (answer key and scoring stay server-side).
 
-const TESTS = '/s/adapting-to-change-ojk';
+import { CONFIG } from '/config.js';
+
+const SLUG = 'adapting-to-change-ojk';
 const STORE = 'wb:adapting-to-change-ojk:v1';
 const LOGO_OJK = '/workbook/assets/ojk_logo.png';
 const LOGO_ILM = '/workbook/assets/ilm_logo.png';
@@ -43,16 +46,17 @@ const CASES = {
 const caseForGroup = (g) => ({ 1: 'A', 4: 'A', 7: 'A', 2: 'B', 5: 'B', 8: 'B', 3: 'C', 6: 'C' })[Number(g)] || '';
 
 const AGENDA = [
+  ['Sebelum 19.00', 'Pretest'],
   ['19.00–19.10', 'Pembukaan dan refleksi'],
   ['19.10–19.50', 'Konsep: Modul I–V'],
   ['19.50–20.20', 'Diskusi kelompok dan kasus sendiri'],
   ['20.20–20.45', 'Tanya jawab'],
   ['20.45–21.00', 'Komitmen pribadi'],
-  ['Setelah 21.00', 'Posttest dan evaluasi'],
+  ['Setelah komitmen', 'Posttest dan evaluasi'],
 ];
 
 // Field types: text, area, radio, check, date, select.
-// kind: 'form' (default) | 'link' (pre/post buttons) | 'finish'.
+// kind: 'form' (default) | 'test' (pre/post questions answered here) | 'finish'.
 const STEPS = [
   {
     id: 'identitas', nav: 'Identitas', pill: 'Langkah 1', title: 'Identitas Peserta', time: 'Sebelum 19.00',
@@ -64,7 +68,12 @@ const STEPS = [
     next: 'Mulai Workbook',
   },
   {
-    id: 'pembuka', nav: 'Pembuka', pill: 'Langkah 2', title: 'Selamat Datang', time: '19.00–19.10',
+    id: 'pretest', nav: 'Pretest', pill: 'Langkah 2', title: 'Pretest', time: 'Sebelum 19.00',
+    kind: 'test', form: 'pre',
+    intro: 'Kerjakan sebelum sesi dimulai, tanpa membuka materi. Pretest ini memetakan pemahaman awal Anda dan tidak menentukan kelulusan.',
+  },
+  {
+    id: 'pembuka', nav: 'Pembuka', pill: 'Langkah 3', title: 'Selamat Datang', time: '19.00–19.10',
     welcome: true,
     intro: 'Ingat satu perubahan di tempat kerja yang awalnya Anda tolak, lalu akhirnya Anda terima. Tulis selama 1 menit, lalu bagikan kepada rekan di sebelah.',
     fields: [
@@ -73,12 +82,6 @@ const STEPS = [
       { k: 'r_berubah', t: 'area', label: 'Apa yang akhirnya membuat sikap saya berubah?', hint: 'Satu kalimat.' },
       { k: 'r_rekan', t: 'area', label: 'Satu hal menarik yang saya dengar dari rekan' },
     ],
-  },
-  {
-    id: 'pretest', nav: 'Pretest', pill: 'Langkah 3', title: 'Pretest', time: 'Sebelum sesi',
-    kind: 'link',
-    intro: '20 soal pilihan ganda, sekitar 10 menit. Kerjakan sebelum materi dimulai dan gunakan nama yang sama dengan di Identitas.',
-    links: [{ flag: '_pre', label: 'Buka Pretest', path: '/pre', note: 'Terbuka di tab baru. Kembali ke tab ini setelah selesai.' }],
   },
   {
     id: 'm1', nav: 'Modul I', pill: 'Langkah 4 · Modul I', title: 'Memahami Perubahan dan Reaksinya', time: '19.10–19.20',
@@ -219,12 +222,9 @@ const STEPS = [
     ],
   },
   {
-    id: 'posttest', nav: 'Posttest & Evaluasi', pill: 'Langkah 8', title: 'Posttest dan Evaluasi', time: 'Setelah 21.00',
-    kind: 'link',
-    intro: 'Langkah terakhir, sekitar 15 menit (20 soal posttest lalu evaluasi singkat). Gunakan nama yang sama dengan pretest agar hasilnya bisa dibandingkan. Setelah posttest terkirim, tombol Isi evaluasi langsung muncul di halaman yang sama.',
-    links: [
-      { flag: '_post', label: 'Buka Posttest & Evaluasi', path: '/post', note: 'Dibuka fasilitator di akhir sesi.' },
-    ],
+    id: 'posttest', nav: 'Posttest & Evaluasi', pill: 'Langkah 8', title: 'Posttest dan Evaluasi', time: 'Setelah komitmen',
+    kind: 'test', form: 'post', withEval: true,
+    intro: 'Langkah terakhir. Kerjakan posttest, lalu evaluasi singkat muncul di bawahnya. Nama Anda terisi otomatis dari Identitas, sehingga hasilnya langsung dibandingkan dengan pretest.',
   },
   {
     id: 'selesai', nav: 'Selesai', pill: 'Langkah 9', title: 'Terima Kasih!', kind: 'finish',
@@ -240,7 +240,7 @@ const filled = (k) => {
 };
 const identityDone = () => filled('nama') && filled('satker');
 function stepDone(s) {
-  if (s.kind === 'link') return s.links.every((l) => data[l.flag]);
+  if (s.kind === 'test') return !!(data._res && data._res[s.form]) && (!s.withEval || !!data._evalDone);
   if (s.kind === 'finish') return !!data._finished;
   return (s.fields || []).every((f) => !f.req || filled(f.k)) && (s.fields || []).some((f) => filled(f.k));
 }
@@ -370,13 +370,207 @@ function examplesEl() {
       h('tbody', {}, rows.map((r) => h('tr', {}, r.map((c) => h('td', {}, c)))))));
 }
 
-function linksEl(s) {
-  return h('div', { class: `link-actions${s.links.length > 1 ? ' two' : ''}` }, s.links.map((l) => {
-    const mark = h('span', { class: 'done-mark' }, data[l.flag] ? '✓ Sudah dibuka' : '');
-    const a = h('a', { class: 'btn btn-primary', href: TESTS + l.path, target: '_blank', rel: 'noopener' }, `${l.label} ↗`);
-    a.addEventListener('click', () => { data[l.flag] = true; persist(); mark.textContent = '✓ Sudah dibuka'; });
-    return h('div', { class: 'link-card' }, a, h('p', {}, l.note), mark);
-  }));
+/* ------------------------------------------------------------------ pre/post test + evaluation (in the workbook) */
+const ERR = {
+  notfound: 'Sesi tidak ditemukan. Hubungi fasilitator.',
+  closed: 'Belum dibuka oleh fasilitator. Tunggu aba-aba, lalu tekan Muat ulang.',
+  duplicate: 'Nama Anda sudah tercatat mengirim tes ini. Jika Anda merasa belum pernah mengirim, hubungi fasilitator.',
+  incomplete: 'Masih ada soal yang belum dijawab.',
+  invalid: 'Isian tidak valid. Periksa nama di Identitas.',
+  full: 'Kuota isian penuh. Hubungi fasilitator.',
+  network: 'Tidak bisa terhubung ke server. Periksa koneksi internet lalu coba lagi.',
+  server: 'Terjadi gangguan di server. Coba lagi beberapa saat.',
+};
+async function rpc(fn, args) {
+  const headers = { 'Content-Type': 'application/json', apikey: CONFIG.key };
+  if (!CONFIG.key.startsWith('sb_')) headers.Authorization = `Bearer ${CONFIG.key}`;
+  let res;
+  try { res = await fetch(`${CONFIG.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers, body: JSON.stringify(args) }); }
+  catch { throw new Error('network'); }
+  const body = await res.json().catch(() => null);
+  if (!res.ok) {
+    const msg = (body && body.message) || '';
+    throw new Error(msg.startsWith('tt:') ? msg.slice(3) : 'server');
+  }
+  return body;
+}
+const formCache = {};
+const startedAt = {};
+
+function resultEl(form) {
+  const r = data._res[form];
+  const label = form === 'pre' ? 'Pretest' : 'Posttest';
+  const pre = data._res.pre;
+  let line = 'Terima kasih. Silakan lanjut mengikuti sesi.';
+  if (form === 'post') {
+    const p = r.pre_score != null ? r.pre_score : pre ? pre.score : null;
+    line = p == null ? 'Skor pretest dengan nama ini tidak ditemukan, jadi kenaikan belum bisa dihitung.'
+      : r.score > p ? `Naik ${r.score - p} poin dari pretest (${p} → ${r.score}).`
+        : r.score === p ? `Sama seperti pretest (${p} → ${r.score}).` : `Pretest ${p}, posttest ${r.score}.`;
+  }
+  return h('div', { class: 'result-box' },
+    h('div', { class: 'result-score' }, h('strong', {}, r.score), h('span', {}, `dari ${r.total}`)),
+    h('div', {}, h('p', { class: 'result-title' }, `${label} terkirim`), h('p', {}, line)));
+}
+
+function questionsEl(s, box) {
+  const form = s.form;
+  const f = formCache[form];
+  const key = `_ans_${form}`;
+  if (!data[key] || typeof data[key] !== 'object') data[key] = {};
+  const ans = data[key];
+  if (!startedAt[form]) startedAt[form] = Date.now();
+
+  const counter = h('p', { class: 'q-counter' });
+  const count = () => { counter.textContent = `${f.items.filter((q) => ans[q.no]).length}/${f.items.length} terjawab`; };
+  const blocks = f.items.map((q) => h('div', { class: 'field-block q-block', id: `q_${form}_${q.no}` },
+    h('div', { class: 'label' }, h('span', { class: 'q-no' }, q.no), q.body),
+    h('div', { class: 'choices', role: 'radiogroup' }, q.options.map((o) => {
+      const inp = h('input', { type: 'radio', name: `q_${form}_${q.no}`, value: o.key });
+      inp.checked = ans[q.no] === o.key;
+      inp.addEventListener('change', () => {
+        ans[q.no] = o.key; store.save(data); count();
+        document.getElementById(`q_${form}_${q.no}`).classList.remove('q-missing');
+      });
+      return h('label', { class: 'choice' }, inp, h('span', {}, h('b', {}, `${o.key}. `), o.text));
+    }))));
+  count();
+
+  const msg = h('div', { role: 'alert' });
+  const btn = h('button', { type: 'button', class: 'btn btn-primary' }, `Kirim ${form === 'pre' ? 'Pretest' : 'Posttest'}`);
+  btn.addEventListener('click', async () => {
+    msg.className = ''; msg.textContent = '';
+    const missing = f.items.filter((q) => !ans[q.no]);
+    if (missing.length) {
+      missing.forEach((q) => document.getElementById(`q_${form}_${q.no}`).classList.add('q-missing'));
+      msg.className = 'notice warn'; msg.textContent = `Masih ada ${missing.length} soal yang belum dijawab (ditandai merah).`;
+      document.getElementById(`q_${form}_${missing[0].no}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    btn.disabled = true; btn.textContent = 'Mengirim…';
+    try {
+      const r = await rpc('tt_submit_test', {
+        p_slug: SLUG, p_form: form, p_name: data.nama.trim(), p_unit: (data.satker || '').trim(), p_answers: ans,
+        p_duration: Math.round((Date.now() - startedAt[form]) / 1000),
+      });
+      data._res = { ...(data._res || {}), [form]: r };
+      persist();
+      fillTest(s, box);
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) {
+      btn.disabled = false; btn.textContent = `Kirim ${form === 'pre' ? 'Pretest' : 'Posttest'}`;
+      msg.className = 'notice warn'; msg.textContent = ERR[e.message] || ERR.server;
+    }
+  });
+  return [
+    h('p', { class: 'muted' }, `${f.items.length} soal pilihan ganda, sekitar ${Math.max(5, Math.round(f.items.length / 2))} menit. Dikirim atas nama ${data.nama} (${data.satker}).`),
+    counter, ...blocks, msg, h('div', { class: 'step-actions', style: 'justify-content:flex-start' }, btn)];
+}
+
+function evalEl(box, s) {
+  const f = formCache.eval;
+  if (!data._evalAns || typeof data._evalAns !== 'object') data._evalAns = {};
+  const ans = data._evalAns;
+  const sections = [];
+  for (const it of f.items) {
+    let sec = sections.find((x) => x.name === it.section);
+    if (!sec) { sec = { name: it.section, items: [] }; sections.push(sec); }
+    sec.items.push(it);
+  }
+  const itemEl = (it) => {
+    const id = `ev_${it.no}`;
+    if (it.kind === 'text') {
+      const ta = h('textarea', { id: `${id}_t`, rows: '3', maxlength: '1000' });
+      ta.value = ans[it.no] || '';
+      ta.addEventListener('input', () => { ans[it.no] = ta.value; store.save(data); });
+      return h('div', { class: 'field-block', id }, h('label', { for: `${id}_t` }, `${it.no}. ${it.body}`, it.required ? null : h('span', { class: 'muted' }, ' (opsional)')), ta);
+    }
+    const vals = it.kind === 'nps' ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : [1, 2, 3, 4, 5];
+    const row = h('div', { class: 'scale-row', role: 'radiogroup' }, vals.map((v) => {
+      const inp = h('input', { type: 'radio', name: id, value: String(v) });
+      inp.checked = ans[it.no] === v;
+      inp.addEventListener('change', () => { ans[it.no] = v; store.save(data); document.getElementById(id).classList.remove('q-missing'); });
+      return h('label', { class: 'scale-opt' }, inp, h('span', {}, v));
+    }));
+    return h('div', { class: 'field-block', id }, h('div', { class: 'label' }, `${it.no}. ${it.body}`), row,
+      h('div', { class: 'scale-ends' }, h('span', {}, it.kind === 'nps' ? 'Tidak mungkin' : 'Sangat tidak setuju'), h('span', {}, it.kind === 'nps' ? 'Sangat mungkin' : 'Sangat setuju')));
+  };
+  const msg = h('div', { role: 'alert' });
+  const btn = h('button', { type: 'button', class: 'btn btn-primary' }, 'Kirim Evaluasi');
+  btn.addEventListener('click', async () => {
+    msg.className = ''; msg.textContent = '';
+    const filledIt = (it) => (it.kind === 'text' ? (ans[it.no] || '').trim() !== '' : typeof ans[it.no] === 'number');
+    const missing = f.items.filter((it) => it.required && !filledIt(it));
+    if (missing.length) {
+      missing.forEach((it) => document.getElementById(`ev_${it.no}`).classList.add('q-missing'));
+      msg.className = 'notice warn'; msg.textContent = `Masih ada ${missing.length} pertanyaan wajib yang belum diisi (ditandai merah).`;
+      document.getElementById(`ev_${missing[0].no}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const payload = {};
+    for (const it of f.items) if (filledIt(it)) payload[it.no] = it.kind === 'text' ? ans[it.no].trim() : ans[it.no];
+    btn.disabled = true; btn.textContent = 'Mengirim…';
+    try {
+      await rpc('tt_submit_eval', { p_slug: SLUG, p_name: '', p_unit: '', p_responses: payload });
+      data._evalDone = true; persist(); fillTest(s, box);
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Kirim Evaluasi';
+      msg.className = 'notice warn'; msg.textContent = ERR[e.message] || ERR.server;
+    }
+  });
+  return [
+    h('h3', { class: 'eval-head' }, 'Evaluasi Sesi'),
+    h('p', { class: 'muted' }, 'Sekitar 3 menit. Evaluasi dikirim tanpa nama. Skala 1 = sangat tidak setuju, 5 = sangat setuju.'),
+    ...sections.flatMap((sec) => [h('p', { class: 'eval-sec' }, sec.name), ...sec.items.map(itemEl)]),
+    msg, h('div', { class: 'step-actions', style: 'justify-content:flex-start' }, btn)];
+}
+
+async function loadForm(form) {
+  if (!formCache[form]) formCache[form] = await rpc('tt_get_form', { p_slug: SLUG, p_form: form });
+  return formCache[form];
+}
+
+async function fillTest(s, box) {
+  const form = s.form;
+  const res = data._res && data._res[form];
+  const label = form === 'pre' ? 'Pretest' : 'Posttest';
+  const retry = (text) => {
+    const b = h('button', { type: 'button', class: 'btn btn-ghost' }, 'Muat ulang');
+    b.addEventListener('click', () => { delete formCache[form]; delete formCache.eval; fillTest(s, box); });
+    box.replaceChildren(h('div', { class: 'notice' }, text), b);
+  };
+  if (!identityDone()) { box.replaceChildren(h('div', { class: 'notice warn' }, 'Isi nama dan satuan kerja di Identitas terlebih dahulu.')); return; }
+
+  if (!res) {
+    box.replaceChildren(h('p', { class: 'muted' }, `Memuat soal ${label.toLowerCase()}…`));
+    try {
+      const f = await loadForm(form);
+      if (!f.open) { delete formCache[form]; return retry(`${label} belum dibuka oleh fasilitator. Tunggu aba-aba, lalu tekan Muat ulang.`); }
+      box.replaceChildren(...questionsEl(s, box));
+    } catch (e) { delete formCache[form]; retry(ERR[e.message] || ERR.server); }
+    return;
+  }
+  const parts = [resultEl(form)];
+  if (s.withEval) {
+    if (data._evalDone) {
+      parts.push(h('div', { class: 'notice' }, 'Evaluasi terkirim. Terima kasih atas masukan Anda. Lanjutkan ke langkah Selesai untuk mengunduh workbook dan mengirim komitmen.'));
+    } else {
+      try {
+        const ev = await loadForm('eval');
+        if (!ev.open) { delete formCache.eval; parts.push(h('div', { class: 'notice' }, 'Evaluasi belum dibuka oleh fasilitator. Tekan Muat ulang setelah diumumkan.'));
+          const b = h('button', { type: 'button', class: 'btn btn-ghost' }, 'Muat ulang'); b.addEventListener('click', () => fillTest(s, box)); parts.push(b); }
+        else parts.push(...evalEl(box, s));
+      } catch (e) { delete formCache.eval; parts.push(h('div', { class: 'notice warn' }, ERR[e.message] || ERR.server)); }
+    }
+  }
+  box.replaceChildren(...parts);
+}
+
+function testEl(s, i) {
+  const box = h('div', { class: 'test-box' });
+  if (i === current) fillTest(s, box);
+  else box.append(h('p', { class: 'muted' }, 'Soal dimuat saat langkah ini dibuka.'));
+  return box;
 }
 
 function fmtDate(v) {
@@ -481,7 +675,7 @@ function stepEl(s, i) {
     for (const f of s.fields) grid.append(fieldEl(f, s.id === 'identitas' ? refreshNav : null));
     card.append(grid);
   }
-  if (s.kind === 'link') card.append(linksEl(s));
+  if (s.kind === 'test') card.append(testEl(s, i));
   if (s.kind === 'finish') card.append(...finishEl());
 
   const nextStep = STEPS[i + 1];
