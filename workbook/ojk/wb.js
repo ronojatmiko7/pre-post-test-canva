@@ -110,12 +110,11 @@ const STEPS = [
   {
     id: 'm2', nav: 'Modul II', pill: 'Langkah 4 · Modul II', title: 'Pola Pikir Adaptif dan Positif', time: '19.20–19.29',
     notes: {
-      summary: 'Ringkasan materi: growth mindset, lingkaran kendali, reframing, enam sudut pandang',
+      summary: 'Ringkasan materi: growth mindset, lingkaran kendali, reframing',
       bullets: [
         'Growth mindset (Dweck): kemampuan berkembang lewat usaha, strategi, dan bantuan orang lain. Kata kuncinya “belum”.',
         'Lingkaran kendali (Covey): kerjakan lingkar Kendali (sikap, usaha, cara merespons) dan lingkar Pengaruh (masukan ke atasan, cara tim menjalankan perubahan). Lingkar Perhatian cukup dipantau.',
         'Reframing: apa faktanya, apa peluangnya, apa langkah kecil berikutnya.',
-        'Six Thinking Hats (de Bono): putih fakta, merah perasaan, hitam risiko, kuning manfaat, hijau alternatif, biru proses. Satu sudut pada satu waktu.',
       ],
     },
     fields: [

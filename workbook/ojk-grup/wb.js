@@ -136,31 +136,29 @@ const STEPS = [
   {
     id: 'm2', nav: 'Modul II', pill: 'Langkah 4 · Modul II', title: 'Pola Pikir Adaptif dan Positif', time: '19.21–19.32',
     task: {
-      title: 'Tantangan Meja 2 · Sortir Kekhawatiran · 5 menit',
+      title: 'Tantangan Meja 2 · Tiga Lingkar · 5 menit',
       steps: [
         'Setiap orang menulis satu kekhawatiran tentang peran sebagai Asisten Manajer (isian pertama di bawah), lalu membacakannya.',
         'Meja menyortir semua kekhawatiran ke tiga lingkar: Kendali, Pengaruh, Perhatian.',
-        'Pilih satu kekhawatiran di lingkar Pengaruh, lalu bahas dengan satu topi pada satu waktu: putih (fakta), kuning (peluang), hitam (risiko), biru (langkah).',
+        'Pilih satu kekhawatiran di lingkar Pengaruh, lalu sepakati masukan apa yang disampaikan, kepada siapa, dan kapan.',
         'Aturan meja: ganti “tidak bisa” dengan “belum bisa”.',
       ],
     },
     notes: {
-      summary: 'Ringkasan materi: growth mindset, lingkaran kendali, reframing, enam topi',
+      summary: 'Ringkasan materi: lingkaran kendali, growth mindset, reframing',
       bullets: [
         'Growth mindset (Dweck): kemampuan berkembang lewat usaha, strategi, dan bantuan orang lain. Kata kuncinya “belum”.',
         'Lingkaran kendali (Covey): kerjakan lingkar Kendali (sikap, usaha, cara merespons) dan lingkar Pengaruh (masukan ke atasan, cara tim menjalankan perubahan). Lingkar Perhatian cukup dipantau.',
         'Reframing: apa faktanya, apa peluangnya, apa langkah kecil berikutnya. Fakta dipisahkan dari tafsiran.',
-        'Six Thinking Hats (de Bono): putih fakta, merah perasaan, hitam risiko, kuning manfaat, hijau alternatif, biru proses. Satu sudut pada satu waktu agar diskusi tidak saling serang.',
       ],
     },
     fields: [
       { k: 'm2_khawatir', t: 'area', label: 'Pribadi · Satu kekhawatiran saya tentang peran baru' },
       { k: 'm2_lingkar', t: 'radio', label: 'Pribadi · Kekhawatiran saya ada di lingkar…', options: ['Kendali', 'Pengaruh', 'Perhatian'], cols: 2 },
-      { k: 'tm2_pilihan', t: 'area', label: 'Hasil meja · Kekhawatiran yang kami bahas' },
-      { k: 'tm2_putih', t: 'area', label: 'Topi putih · Faktanya (tanpa tafsiran)' },
-      { k: 'tm2_kuning', t: 'area', label: 'Topi kuning · Peluangnya' },
-      { k: 'tm2_hitam', t: 'area', label: 'Topi hitam · Risiko yang perlu diwaspadai' },
-      { k: 'tm2_biru', t: 'area', label: 'Topi biru · Langkah kecil minggu ini' },
+      { k: 'tm2_pilihan', t: 'area', label: 'Hasil meja · Kekhawatiran di lingkar Pengaruh yang kami bahas' },
+      { k: 'tm2_masukan', t: 'area', label: 'Hasil meja · Masukan yang kami sampaikan: apa, kepada siapa, dan kapan' },
+      { k: 'tm2_perhatian', t: 'area', label: 'Hasil meja · Untuk kekhawatiran di lingkar Perhatian: cara kami meresponsnya (lingkar Kendali)' },
+      { k: 'm2_langkah', t: 'area', label: 'Pribadi · Satu langkah kecil saya minggu ini' },
     ],
   },
   {
