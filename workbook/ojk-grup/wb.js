@@ -49,8 +49,8 @@ const caseForGroup = (g) => ({ 1: 'A', 4: 'A', 7: 'A', 2: 'B', 5: 'B', 8: 'B', 3
 const AGENDA = [
   ['Sebelum 19.00', 'Pretest dan duduk di meja kelompok'],
   ['19.00–19.10', 'Pembukaan dan cerita meja'],
-  ['19.10–19.50', 'Lima tantangan meja: Modul I–V'],
-  ['19.50–20.20', 'Diskusi kasus dan kasus sendiri'],
+  ['19.10–20.05', 'Lima modul: konsep singkat lalu tantangan meja'],
+  ['20.05–20.20', 'Kasus sendiri, berpasangan di meja'],
   ['20.20–20.45', 'Klinik kasus antarmeja'],
   ['20.45–21.00', 'Komitmen dan uji pasangan'],
   ['Setelah komitmen', 'Posttest dan evaluasi'],
@@ -88,7 +88,7 @@ const STEPS = [
       ],
     },
     fields: [
-      { k: 'kelompok', t: 'select', label: 'Nomor meja (kelompok) Anda', options: ['', '1', '2', '3', '4', '5', '6', '7', '8'], hint: 'Lihat nomor di meja Anda. Nomor ini menentukan kasus diskusi nanti.' },
+      { k: 'kelompok', t: 'select', label: 'Nomor meja (kelompok) Anda', options: ['', '1', '2', '3', '4', '5', '6', '7', '8'], hint: 'Lihat nomor di meja Anda.' },
       { k: 'peran_meja', t: 'radio', label: 'Peran saya di meja', options: ['Fasilitator meja', 'Pencatat', 'Juru bicara', 'Penjaga waktu', 'Anggota'], cols: 2 },
       { k: 'r_tolak', t: 'area', label: 'Cerita saya: perubahan yang dulu saya tolak lalu saya terima' },
       { k: 'r_berubah', t: 'area', label: 'Yang akhirnya membuat sikap saya berubah', hint: 'Satu kalimat.' },
@@ -96,9 +96,9 @@ const STEPS = [
     ],
   },
   {
-    id: 'm1', nav: 'Modul I', pill: 'Langkah 4 · Modul I', title: 'Memahami Perubahan dan Reaksinya', time: '19.10–19.18',
+    id: 'm1', nav: 'Modul I', pill: 'Langkah 4 · Modul I', title: 'Memahami Perubahan dan Reaksinya', time: '19.10–19.21',
     task: {
-      title: 'Tantangan Meja 1 · Peta Reaksi · 4 menit',
+      title: 'Tantangan Meja 1 · Peta Reaksi · 5 menit',
       lead: CHANGE,
       steps: [
         'Tulis satu kalimat yang mungkin terdengar di tim pada tiap tahap: penyangkalan, penolakan, eksplorasi, komitmen.',
@@ -134,9 +134,9 @@ const STEPS = [
     ],
   },
   {
-    id: 'm2', nav: 'Modul II', pill: 'Langkah 4 · Modul II', title: 'Pola Pikir Adaptif dan Positif', time: '19.18–19.26',
+    id: 'm2', nav: 'Modul II', pill: 'Langkah 4 · Modul II', title: 'Pola Pikir Adaptif dan Positif', time: '19.21–19.32',
     task: {
-      title: 'Tantangan Meja 2 · Sortir Kekhawatiran · 4 menit',
+      title: 'Tantangan Meja 2 · Sortir Kekhawatiran · 5 menit',
       steps: [
         'Setiap orang menulis satu kekhawatiran tentang peran sebagai Asisten Manajer (isian pertama di bawah), lalu membacakannya.',
         'Meja menyortir semua kekhawatiran ke tiga lingkar: Kendali, Pengaruh, Perhatian.',
@@ -164,9 +164,9 @@ const STEPS = [
     ],
   },
   {
-    id: 'm3', nav: 'Modul III', pill: 'Langkah 4 · Modul III', title: 'Kelincahan dalam Menghadapi Perubahan', time: '19.26–19.34',
+    id: 'm3', nav: 'Modul III', pill: 'Langkah 4 · Modul III', title: 'Kelincahan dalam Menghadapi Perubahan', time: '19.32–19.43',
     task: {
-      title: 'Tantangan Meja 3 · Rapat Tim Darurat · 4 menit',
+      title: 'Tantangan Meja 3 · Rapat Tim Darurat · 5 menit',
       lead: CHANGE,
       steps: [
         'Pilah empat tugas di bawah: kerjakan sekarang, jadwalkan, delegasikan, atau kurangi.',
@@ -196,9 +196,9 @@ const STEPS = [
     ],
   },
   {
-    id: 'm4', nav: 'Modul IV', pill: 'Langkah 4 · Modul IV', title: 'Ketangguhan Pribadi', time: '19.34–19.42',
+    id: 'm4', nav: 'Modul IV', pill: 'Langkah 4 · Modul IV', title: 'Ketangguhan Pribadi', time: '19.43–19.54',
     task: {
-      title: 'Tantangan Meja 4 · Latihan REDA dan Kalimat Label · 4 menit',
+      title: 'Tantangan Meja 4 · Latihan REDA dan Kalimat Label · 5 menit',
       steps: [
         'Bentuk trio (atau pasangan). A berperan sebagai anggota tim: “Sistem baru ini cuma menambah kerjaan, target kita juga tidak dikurangi!”',
         'B berperan sebagai AM: jalankan REDA dalam hati (Rehat sejenak, Embuskan napas, Deteksi emosi, Ambil respons), lalu ucapkan satu kalimat label, misalnya “Sepertinya Anda khawatir…”, kemudian diam.',
@@ -224,9 +224,9 @@ const STEPS = [
     ],
   },
   {
-    id: 'm5', nav: 'Modul V', pill: 'Langkah 4 · Modul V', title: 'Menjadi Agen Perubahan bagi Tim', time: '19.42–19.50',
+    id: 'm5', nav: 'Modul V', pill: 'Langkah 4 · Modul V', title: 'Menjadi Agen Perubahan bagi Tim', time: '19.54–20.05',
     task: {
-      title: 'Tantangan Meja 5 · Diagnosis ADKAR · 4 menit',
+      title: 'Tantangan Meja 5 · Diagnosis ADKAR · 5 menit',
       steps: [
         'Baca tiga profil anggota tim di bawah.',
         'Untuk tiap profil, tentukan huruf ADKAR yang macet dan satu langkah AM untuk membukanya.',
@@ -250,20 +250,8 @@ const STEPS = [
     ],
   },
   {
-    id: 'diskusi', nav: 'Diskusi Kasus', pill: 'Langkah 5 · Diskusi Kasus', title: 'Diskusi Kasus', time: '19.50–20.05',
-    intro: 'Tetap di meja yang sama, 15 menit. Pencatat mengisi jawaban meja; anggota lain boleh menambahkan.',
-    caseBlock: true,
-    fields: [
-      { k: 'd_q1', t: 'area', label: 'D1 Di tahap change curve mana orang-orang dalam kasus ini? Apa sumber penolakannya?' },
-      { k: 'd_q2', t: 'area', label: 'D2 Apa yang bisa dikendalikan, dipengaruhi, dan cukup dipantau oleh AM?' },
-      { k: 'd_q3', t: 'area', label: 'D3 Apa prioritas AM di dua minggu pertama, dan bagaimana AM menjaga ketangguhan dirinya?' },
-      { k: 'd_q4', t: 'area', label: 'D4 Dengan ADKAR, huruf mana yang macet? Apa langkah konkret AM?' },
-      { k: 'd_temuan', t: 'area', label: 'D5 Tiga temuan utama untuk galeri temuan (maksimal 2 menit)' },
-    ],
-  },
-  {
-    id: 'kasus', nav: 'Kasus Saya', pill: 'Langkah 5 · Kasus Saya', title: 'Kasus Saya Sendiri', time: '20.05–20.13',
-    intro: 'Berpasangan di meja: isi sendiri 4 menit, lalu bahas 4 menit. Saat menjadi pendengar, ajukan pertanyaan klarifikasi saja selama dua menit pertama.',
+    id: 'kasus', nav: 'Kasus Saya', pill: 'Langkah 5', title: 'Kasus Saya Sendiri', time: '20.05–20.20',
+    intro: 'Isi sendiri 5 menit, lalu bahas berpasangan di meja 8 menit. Saat menjadi pendengar, ajukan pertanyaan klarifikasi saja selama dua menit pertama, lalu beri masukan dengan satu alat dari lima modul tadi. Di dua menit terakhir, meja memilih satu pertanyaan tersulit untuk Klinik Kasus.',
     fields: [
       { k: 'k1', t: 'area', label: 'K1 Perubahan yang sedang saya hadapi' },
       { k: 'k2', t: 'radio', label: 'K2 Tahap change curve saya saat ini', options: ['Penyangkalan', 'Penolakan', 'Eksplorasi', 'Komitmen'], cols: 2 },
@@ -274,18 +262,11 @@ const STEPS = [
     ],
   },
   {
-    id: 'galeri', nav: 'Galeri Temuan', pill: 'Langkah 5 · Galeri Temuan', title: 'Galeri Temuan', time: '20.13–20.20',
-    intro: 'Tiga meja, satu untuk tiap kasus, menyampaikan temuan maksimal 2 menit. Meja lain dengan kasus yang sama menambahkan satu hal yang belum disebut.',
-    fields: [
-      { k: 'g_ambil', t: 'area', label: 'Satu temuan meja lain yang akan saya pakai' },
-    ],
-  },
-  {
     id: 'klinik', nav: 'Klinik Kasus', pill: 'Langkah 6', title: 'Klinik Kasus Antarmeja', time: '20.20–20.45',
     task: {
       title: 'Klinik Kasus · 25 menit',
       steps: [
-        'Tiga menit pertama: meja memilih satu pertanyaan tersulit dari kasus nyata anggotanya (Kasus Saya), lalu menuliskannya di bawah.',
+        'Meja membacakan satu pertanyaan tersulit dari Kasus Saya anggotanya, yang sudah dipilih di akhir latihan refleksi.',
         'Fasilitator memanggil satu meja untuk membacakan pertanyaannya. Meja lain menjawab lebih dulu dalam satu menit, dengan satu alat dari malam ini.',
         'Fasilitator menambahkan dan menutup. Sekitar lima sampai enam pertanyaan terjawab.',
       ],
@@ -410,7 +391,7 @@ function fieldEl(f, onChange) {
 /* ------------------------------------------------------------------ blocks */
 function notesEl(n) {
   if (!n) return null;
-  return h('details', { class: 'notes' },
+  return h('details', { class: 'notes', open: true },
     h('summary', {}, n.summary),
     n.table ? h('table', {},
       h('thead', {}, h('tr', {}, n.table.head.map((c) => h('th', {}, c)))),
@@ -776,8 +757,8 @@ function stepEl(s, i) {
     h('h2', {}, s.title),
     s.welcome ? welcomeEl() : null,
     s.intro ? h('p', { class: s.welcome ? '' : 'muted' }, s.intro) : null,
-    taskEl(s.task),
     notesEl(s.notes),
+    taskEl(s.task),
     s.examples ? examplesEl() : null,
     s.caseBlock ? caseEl() : null);
 
