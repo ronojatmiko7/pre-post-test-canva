@@ -27,6 +27,7 @@ function h(tag, props, ...kids) {
 const THEMES = {
   'adapting-to-change-ojk': {
     cls: 'theme-ojk',
+    nq: 20,
     logos: [['/workbook/assets/ojk_logo.png', 'Otoritas Jasa Keuangan', 'lg-ojk'], ['/workbook/assets/ilm_logo.png', 'ILM · Creating Happy Leaders', 'lg-ilm']],
     tag: 'PPK Staf menuju Asisten Manajer OJK 2026',
     footer: 'OJK Institute × ILM · Adapting to Change',
@@ -127,9 +128,11 @@ async function hub(slug) {
   let s;
   try { s = await rpc('tt_get_session', { p_slug: slug }); } catch (e) { return mount(errorView(e), 'Pelatihan'); }
   const base = `/s/${encodeURIComponent(s.slug)}`;
+  const nq = THEME?.nq || 10;
+  const mins = (n) => Math.max(5, Math.round(n / 2));
   const items = [
-    { title: 'Pre-test', desc: '10 soal pilihan ganda, sekitar 5 menit. Isi sebelum pelatihan dimulai.', open: s.pre_open, href: `${base}/pre` },
-    { title: 'Post-test', desc: '10 soal pilihan ganda, sekitar 5 menit. Isi setelah pelatihan selesai.', open: s.post_open, href: `${base}/post` },
+    { title: 'Pre-test', desc: `${nq} soal pilihan ganda, sekitar ${mins(nq)} menit. Isi sebelum pelatihan dimulai.`, open: s.pre_open, href: `${base}/pre` },
+    { title: 'Post-test', desc: `${nq} soal pilihan ganda, sekitar ${mins(nq)} menit. Isi setelah pelatihan selesai.`, open: s.post_open, href: `${base}/post` },
     { title: 'Evaluasi pelatihan', desc: 'Penilaian materi, instruktur, dan penyelenggaraan. Sekitar 3 menit, boleh tanpa nama.', open: s.eval_open, href: `${base}/evaluasi` },
   ];
   const cards = items.map((it) => {
@@ -229,7 +232,7 @@ async function testPage(slug, form) {
     ? 'Pre-test ini memetakan pemahaman awal Anda. Ini bukan penilaian kelulusan, jadi jawab sejujurnya tanpa membuka materi.'
     : 'Gunakan nama yang sama seperti pada pre-test agar kemajuan Anda bisa dibandingkan.';
 
-  mount(shell(label, `${f.title} · ${total} soal · sekitar 5 menit`,
+  mount(shell(label, `${f.title} · ${total} soal · sekitar ${Math.max(5, Math.round(total / 2))} menit`,
     h('div', { class: 'notice' }, intro),
     h('div', { class: 'two' },
       h('div', { class: 'field' }, h('label', { for: 'f-name' }, 'Nama lengkap'), nameIn),
