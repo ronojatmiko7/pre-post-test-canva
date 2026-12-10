@@ -88,8 +88,6 @@ const STEPS = [
       ],
     },
     fields: [
-      { k: 'kelompok', t: 'select', label: 'Nomor meja (kelompok) Anda', options: ['', '1', '2', '3', '4', '5', '6', '7', '8'], hint: 'Lihat nomor di meja Anda.' },
-      { k: 'peran_meja', t: 'radio', label: 'Peran saya di meja', options: ['Fasilitator meja', 'Pencatat', 'Juru bicara', 'Penjaga waktu', 'Anggota'], cols: 2 },
       { k: 'r_tolak', t: 'area', label: 'Cerita saya: perubahan yang dulu saya tolak lalu saya terima' },
       { k: 'r_berubah', t: 'area', label: 'Yang akhirnya membuat sikap saya berubah', hint: 'Satu kalimat.' },
       { k: 'r_meja', t: 'area', label: 'Pola yang sama di cerita-cerita meja kami' },
@@ -416,8 +414,6 @@ function welcomeEl() {
     h('div', { class: 'session-map' }, AGENDA.map(([t, a]) => h('div', { class: 'session-map-item' }, h('span', { class: 'pill' }, t), h('p', {}, a)))),
     h('h3', {}, 'Cara Pakai Workbook'),
     h('p', {}, 'Isian tersimpan otomatis di perangkat ini. Anda bisa menutup browser kapan saja dan melanjutkan dari perangkat yang sama. Di akhir sesi, unduh workbook sebagai PDF untuk arsip pribadi.'),
-    h('h3', {}, 'Peran di Meja'),
-    h('p', {}, 'Setiap meja berisi 5 orang dengan empat peran: fasilitator meja (menjaga semua bicara), pencatat (mengisi hasil meja), juru bicara (menyampaikan temuan), dan penjaga waktu.'),
   ];
 }
 
