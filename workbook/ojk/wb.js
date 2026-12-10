@@ -400,6 +400,11 @@ const startedAt = {};
 function resultEl(form) {
   const r = data._res[form];
   const label = form === 'pre' ? 'Pretest' : 'Posttest';
+  if (r.score == null) {
+    return h('div', { class: 'result-box' }, h('div', {},
+      h('p', { class: 'result-title' }, `${label} Anda sudah tercatat`),
+      h('p', {}, 'Nama ini sudah mengirim sebelumnya, jadi tidak perlu mengerjakan ulang. Silakan lanjut.')));
+  }
   const pre = data._res.pre;
   let line = 'Terima kasih. Silakan lanjut mengikuti sesi.';
   if (form === 'post') {
@@ -458,6 +463,12 @@ function questionsEl(s, box) {
       fillTest(s, box);
       box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (e) {
+      if (e.message === 'duplicate') {
+        // Already submitted under this name (another device or the other workbook): treat as done.
+        data._res = { ...(data._res || {}), [form]: { score: null, total: null, dup: true } };
+        persist(); fillTest(s, box);
+        return;
+      }
       btn.disabled = false; btn.textContent = `Kirim ${form === 'pre' ? 'Pretest' : 'Posttest'}`;
       msg.className = 'notice warn'; msg.textContent = ERR[e.message] || ERR.server;
     }

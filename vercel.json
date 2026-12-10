@@ -97,6 +97,16 @@
       "source": "/ojk/admin",
       "destination": "/admin/adapting-to-change-ojk",
       "permanent": false
+    },
+    {
+      "source": "/ojk-grup",
+      "destination": "/workbook/ojk-grup/",
+      "permanent": false
+    },
+    {
+      "source": "/ojk-grup/",
+      "destination": "/workbook/ojk-grup/",
+      "permanent": false
     }
   ]
 }
